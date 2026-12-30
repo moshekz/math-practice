@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
 <style>
-:root{--solid:#16a34a;--stat:#2f7bf5;--circ:#d43fc8;--ink:#2b2350;--muted:#6f6790;--line:#e7e2f7;--ratio:#7c5cff;--pct:#ff4f8b;--pyth:#0fa894;--ang:#ff8a00;--ok:#16a34a;--bad:#e11d48;--part:#d97706}
+:root{--lin:#0891b2;--solid:#16a34a;--stat:#2f7bf5;--circ:#d43fc8;--ink:#2b2350;--muted:#6f6790;--line:#e7e2f7;--ratio:#7c5cff;--pct:#ff4f8b;--pyth:#0fa894;--ang:#ff8a00;--ok:#16a34a;--bad:#e11d48;--part:#d97706}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:Rubik,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ffe3f1 0%,#ece8ff 45%,#dcf6f1 100%);background-attachment:fixed;min-height:100vh;font-size:17px;line-height:1.55}
@@ -940,10 +940,147 @@ function genB5(){ // cone: slant height from R and h, then lateral area
   sol:[`פיתגורס במשולש (גובה, רדיוס, קו יוצר): ${M('ℓ² = '+Rr+'² + '+h+'² = '+Rr*Rr+' + '+h*h+' = '+l*l)}`,`${M('ℓ = √'+l*l+' = '+l)}`,`${M('M = π · R · ℓ = 3.14 · '+Rr+' · '+l+' = '+Mv)}`]};
 }
 
+/* ===================== linear functions ===================== */
+Object.assign(ERR,{
+ mb_order:{l:'בלבול בין m ל-b',t:'m הוא המספר שצמוד ל-x (גם כשהוא כתוב בסוף, כמו ב-y = 4 − 6x). b הוא המספר שעומד לבד.'},
+ mb_sign:{l:'שכחת את הסימן',t:'הסימן שלפני המספר שייך אליו: ב-y = −2 − 2x גם m וגם b שווים ‎−2.'},
+ m_one:{l:'השיפוע של x לבד הוא 1',t:'כשכתוב רק x, זה 1·x, ולכן m = 1. כשכתוב ‎−x, אז m = −1.'},
+ m_zero:{l:'בפונקציה קבועה m = 0',t:'ב-y = −3 אין x בכלל, כלומר 0·x. לכן m = 0 והישר מקביל לציר x.'},
+ b_zero:{l:'כשאין מספר לבד, b = 0',t:'ב-y = −7x אין מספר חופשי, ולכן b = 0 והישר עובר דרך ראשית הצירים.'},
+ mono_sign:{l:'עולה או יורדת לפי סימן השיפוע',t:'m חיובי: הפונקציה עולה. m שלילי: יורדת. m = 0: קבועה (קו ישר אופקי).'},
+ intercept_m:{l:'נקודת החיתוך עם ציר y היא (0, b)',t:'מציבים x = 0, ונשאר רק b. השיפוע m לא משפיע על נקודת החיתוך עם ציר y.'},
+ mb_swap_context:{l:'החלפת בין המחיר הקבוע למחיר לכל פעם',t:'מה שמשלמים על כל פעם (לכל שיעור, לכל טיול) הוא m, כי הוא נכפל ב-x. סכום שמשלמים פעם אחת בלבד הוא b.'},
+ ctx_sign:{l:'כשהכמות יורדת, השיפוע שלילי',t:'אם בכל שבוע נשאר פחות (מוציאים, משתמשים), m הוא מספר שלילי.'},
+ forgot_b:{l:'שכחת את b',t:'מציבים בכל הביטוי: y = m·x + b. אחרי הכפל צריך להוסיף את b.'},
+ neg_mult:{l:'טעות בכפל במספר שלילי',t:'מינוס כפול מינוס זה פלוס: ‎−3 · (−2) = 6. מינוס כפול פלוס זה מינוס.'},
+ graph_b:{l:'זיהוי לפי נקודת החיתוך עם ציר y',t:'לישרים מקבילים יש אותו שיפוע. מבדילים ביניהם לפי b: איפה כל ישר חותך את ציר y.'},
+ graph_m:{l:'זיהוי לפי השיפוע',t:'כשקוראים משמאל לימין: ישר שעולה הוא בעל שיפוע חיובי, וישר שיורד הוא בעל שיפוע שלילי. ישר אופקי הוא m = 0.'},
+ slope_sign:{l:'סימן השיפוע הפוך',t:'קוראים את הגרף משמאל לימין. אם הישר עולה, השיפוע חיובי. אם הוא יורד, השיפוע שלילי.'},
+ slope_inverted:{l:'חילקת הפוך',t:'שיפוע = השינוי ב-y חלקי השינוי ב-x. למשל, עולים 2 כשזזים 1 ימינה: m = 2.'},
+ intercept_x:{l:'b הוא החיתוך עם ציר y',t:'b הוא הגובה שבו הישר חותך את ציר y (האנכי), כשהערך של x הוא 0. זה לא המקום שבו הישר חותך את ציר x.'}
+});
+const mxT=m=>m===1?'x':m===-1?'−x':String(m).replace('-','−')+'x';
+const nS=n=>String(n).replace('-','−');
+function linStr(m,b,order){
+ if(m===0)return `y = ${nS(b)}`;
+ if(b===0)return `y = ${mxT(m)}`;
+ if(order==='bm')return `y = ${nS(b)} ${m<0?'−':'+'} ${Math.abs(m)===1?'':Math.abs(m)}x`;
+ return `y = ${mxT(m)} ${b<0?'−':'+'} ${Math.abs(b)}`;
+}
+const LINE_COL=['#2f7bf5','#ff4f8b','#ff8a00'];
+function lineSvg(lines,pts=[]){
+ const S=280,P=14,L=6,u=(S-2*P)/(2*L),X=x=>P+(x+L)*u,Y=y=>P+(L-y)*u;
+ let s=`<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" xmlns="http://www.w3.org/2000/svg" direction="ltr" font-family="Rubik">`;
+ for(let i=-L;i<=L;i++){s+=`<line x1="${X(i)}" y1="${Y(-L)}" x2="${X(i)}" y2="${Y(L)}" stroke="#ece8f8"/><line x1="${X(-L)}" y1="${Y(i)}" x2="${X(L)}" y2="${Y(i)}" stroke="#ece8f8"/>`}
+ s+=`<line x1="${X(-L)}" y1="${Y(0)}" x2="${X(L)}" y2="${Y(0)}" stroke="#2b2350" stroke-width="1.8"/><line x1="${X(0)}" y1="${Y(-L)}" x2="${X(0)}" y2="${Y(L)}" stroke="#2b2350" stroke-width="1.8"/>`;
+ for(let i=-L+1;i<L;i++)if(i&&i%2===0){s+=`<text x="${X(i)}" y="${Y(0)+13}" text-anchor="middle" font-size="10" fill="#6f6790">${i}</text><text x="${X(0)-5}" y="${Y(i)+4}" text-anchor="end" font-size="10" fill="#6f6790">${i}</text>`}
+ s+=`<text x="${X(L)-4}" y="${Y(0)-5}" font-size="12" fill="#6f6790" text-anchor="end">x</text><text x="${X(0)+5}" y="${Y(L)+10}" font-size="12" fill="#6f6790">y</text>`;
+ lines.forEach((ln,i)=>{const {m,b}=ln;let x1=-L,x2=L;
+  if(m!==0){const xa=(L-b)/m,xb=(-L-b)/m;x1=Math.max(-L,Math.min(xa,xb));x2=Math.min(L,Math.max(xa,xb))}
+  const c=ln.c||LINE_COL[i%3];
+  s+=`<line x1="${X(x1)}" y1="${Y(m*x1+b)}" x2="${X(x2)}" y2="${Y(m*x2+b)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  if(ln.label){const lx=i%2?x1+.9:x2-.9,ly=m*lx+b;s+=`<circle cx="${X(lx)}" cy="${Y(ly)-14}" r="11" fill="${c}"/><text x="${X(lx)}" y="${Y(ly)-9.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${ln.label}</text>`}
+ });
+ pts.forEach(([x,y])=>{s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="4.5" fill="#2b2350"/>`});
+ return s+'</svg>';
+}
+function randMB(){
+ const r=Math.random();let m,b,order='mb';
+ if(r<.12){m=0;b=R(-8,8)||-3}else if(r<.24){m=pick([-9,-7,-5,-4,-3,-2,2,3,4,5,6,7,8]);b=0}
+ else if(r<.38){m=pick([1,-1]);b=R(-9,9)||4}
+ else{m=pick([-9,-8,-7,-6,-5,-4,-3,-2,2,3,4,5,6,7,8,9,11]);b=R(-12,15)||7;if(Math.random()<.35)order='bm'}
+ return{m,b,order};
+}
+function genL1(){ // identify m and b
+ const {m,b,order}=randMB(),eq=linStr(m,b,order);
+ const mt=[[b,'mb_order'],[-m,'mb_sign']];if(Math.abs(m)===1)mt.push([0,'m_one']);if(m===0)mt.push([1,'m_zero']);
+ const bt=[[m,'mb_order'],[-b,'mb_sign']];if(b===0)bt.push([m,'b_zero']);
+ return{q:`<b>בפונקציה הקווית ${M(eq)}, מהו m ומהו b?</b><br><span class="hint">תזכורת: ${M('y = mx + b')}</span>`,
+  fields:[{k:'m',kind:'num',label:'m ='},{k:'b',kind:'num',label:'b ='}],
+  check:v=>combine([checkNum(v.m,m,mt),checkNum(v.b,b,bt)]),
+  ans:`${M('m = '+nS(m))}, ${M('b = '+nS(b))}`,key:{m,b},
+  sol:[order==='bm'?`מסדרים לצורה ${M('y = mx + b')}: ${M(linStr(m,b,'mb'))}`:`הצורה היא כבר ${M('y = mx + b')}.`,
+   m===0?`אין x בכלל, כלומר ${M('0·x')}: ${M('m = 0')}`:Math.abs(m)===1?`${M(mxT(m))} הוא ${M(nS(m)+'·x')}: ${M('m = '+nS(m))}`:`המספר שצמוד ל-x: ${M('m = '+nS(m))}`,
+   b===0?`אין מספר חופשי: ${M('b = 0')}`:`המספר שעומד לבד (עם הסימן שלו): ${M('b = '+nS(b))}`]};
+}
+function genL2(){ // increasing/decreasing/constant + y-intercept
+ const {m,b,order}=randMB(),eq=linStr(m,b,order),ci=m>0?0:m<0?1:2;
+ const opts=['עולה','יורדת','קבועה'].map((h,i)=>({h,e:i===ci?null:'mono_sign'}));
+ return{q:`<b>נתונה הפונקציה ${M(eq)}. א) האם היא עולה, יורדת או קבועה? &nbsp; ב) מהו שיעור ה-y של נקודת החיתוך שלה עם ציר y?</b>`,
+  fields:[{k:'c',kind:'choice',opts,label:'א)'},{k:'y',kind:'num',label:'ב) שיעור ה-y של נקודת החיתוך'}],
+  check:v=>combine([checkChoice(v.c,opts),checkNum(v.y,b,[[m,'intercept_m'],[-b,'mb_sign']])]),
+  ans:`${opts[ci].h} · ${M('(0, '+nS(b)+')')}`,key:{c:ci,y:b},
+  sol:[`${M('m = '+nS(m))}: ${m>0?'שיפוע חיובי, ולכן הפונקציה עולה':m<0?'שיפוע שלילי, ולכן הפונקציה יורדת':'שיפוע 0, ולכן הפונקציה קבועה (ישר אופקי)'}.`,`מציבים ${M('x = 0')}: ${M('y = '+nS(b))}. נקודת החיתוך היא ${M('(0, '+nS(b)+')')}.`]};
+}
+const LCTX=[
+ ()=>{const b=pick([40,50,60,80]),m=pick([25,30,35,40]);return{m,b,t:`בסטודיו לריקוד משלמים דמי הרשמה של ${b} ₪ פעם אחת, ועוד ${m} ₪ על כל שיעור.`,x:'מספר השיעורים',y:'התשלום הכולל (₪)',u:'₪',ask:n=>`כמה תשלם רקדנית על ${n} שיעורים?`,inv:Y=>`אחרי כמה שיעורים התשלום הכולל יהיה ${Y} ₪?`}},
+ ()=>{const b=pick([10,15,20]),m=pick([12,15,18,20]);return{m,b,t:`דוג-ווקרית גובה ${b} ₪ דמי נסיעה לכל חודש, ועוד ${m} ₪ על כל טיול עם הכלב.`,x:'מספר הטיולים',y:'התשלום החודשי (₪)',u:'₪',ask:n=>`כמה תשלם משפחה על ${n} טיולים בחודש?`,inv:Y=>`כמה טיולים היו בחודש שבו שילמו ${Y} ₪?`}},
+ ()=>{const b=pick([25,30,35]),m=pick([6,8,9,12]);return{m,b,t:`בחנות חרוזים קונים קופסת אחסון ב-${b} ₪, ועוד ${m} ₪ על כל שקית חרוזים.`,x:'מספר השקיות',y:'המחיר הכולל (₪)',u:'₪',ask:n=>`כמה עולים קופסה ו-${n} שקיות?`,inv:Y=>`כמה שקיות קנתה מי ששילמה ${Y} ₪?`}},
+ ()=>{const b=pick([50,80,100,120]),m=pick([20,25,30,40]);return{m,b,t:`ליעל יש ${b} ₪ בקופה, והיא חוסכת ${m} ₪ בכל שבוע כדי לקנות אוזניות.`,x:'מספר השבועות',y:'הסכום בקופה (₪)',u:'₪',ask:n=>`כמה כסף יהיה לה אחרי ${n} שבועות?`,inv:Y=>`אחרי כמה שבועות יהיו לה ${Y} ₪?`}},
+ ()=>{const b=pick([200,240,300]),m=-pick([15,20,25,30]);return{m,b,t:`נויה קיבלה ${b} ₪ ליום ההולדת, ובכל שבוע היא מוציאה ${-m} ₪ על שייקים.`,x:'מספר השבועות',y:'הכסף שנשאר (₪)',u:'₪',ask:n=>`כמה כסף יישאר לה אחרי ${n} שבועות?`,inv:Y=>`אחרי כמה שבועות יישארו לה ${Y} ₪?`}},
+ ()=>{const b=pick([24,30,36]),m=pick([12,16,20]);return{m,b,t:`בסדנת אפייה כבר יש ${b} עוגיות מוכנות, ובכל מגש שנכנס לתנור נאפות עוד ${m} עוגיות.`,x:'מספר המגשים',y:'מספר העוגיות',u:'עוגיות',ask:n=>`כמה עוגיות יהיו אחרי ${n} מגשים?`,inv:Y=>`כמה מגשים צריך כדי שיהיו ${Y} עוגיות?`}},
+ ()=>{const b=pick([800,1000,1200]),m=-pick([50,80,100]);return{m,b,t:`בשק אוכל לכלבים יש ${b} גרם, והכלב אוכל ${-m} גרם בכל יום.`,x:'מספר הימים',y:'כמה אוכל נשאר (גרם)',u:'גרם',ask:n=>`כמה אוכל יישאר אחרי ${n} ימים?`,inv:Y=>`אחרי כמה ימים יישארו ${Y} גרם?`}}
+];
+function genL3(){ // build y = mx + b from a story
+ const c=pick(LCTX)();
+ return{q:`${c.t}<br><b>כתבי פונקציה קווית ${M('y = mx + b')} שמתארת את ${c.y.replace(/\s*\(.*\)/,'')} (y) לפי ${c.x} (x).</b>`,
+  fields:[{k:'m',kind:'num',label:'m ='},{k:'b',kind:'num',label:'b ='}],
+  check:v=>combine([checkNum(v.m,c.m,[[c.b,'mb_swap_context'],[-c.m,'ctx_sign']]),checkNum(v.b,c.b,[[c.m,'mb_swap_context'],[-c.m,'mb_swap_context']])]),
+  ans:M(linStr(c.m,c.b,'mb')),key:{m:c.m,b:c.b},
+  sol:[`מה שמשתנה בכל פעם (נכפל ב-x): ${M('m = '+nS(c.m))}${c.m<0?' (שלילי, כי הכמות יורדת)':''}`,`הסכום שיש מההתחלה (כש-x = 0): ${M('b = '+c.b)}`,`הפונקציה: ${M(linStr(c.m,c.b,'mb'))}`]};
+}
+function genL4(){ // table of values
+ let m,b;do{m=pick([-4,-3,-2,-1,2,3,4,5]);b=R(-6,6)}while(b===0);const order=Math.random()<.5?'bm':'mb';
+ const xs=shuffle([-3,-2,-1,1,2,3]).slice(0,2).concat([0]).sort((a,c)=>a-c);
+ return{q:`<b>נתונה הפונקציה ${M(linStr(m,b,order))}. השלימי את הערכים של y בטבלה.</b> <span class="hint">(בכל תיבה רשמי את y שמתאים ל-x)</span>${tableHtml('x','y',xs.map(x=>M(nS(x))),xs.map(()=>'?'))}`,
+  fields:xs.map((x,i)=>({k:'y'+i,kind:'num',label:`x = ${nS(x)}`})),
+  check:v=>combine(xs.map((x,i)=>checkNum(v['y'+i],m*x+b,[[m*x,'forgot_b'],[-m*x+b,'neg_mult'],[m*x-b,'mb_sign'],[m+x+b,'arithmetic']]))),
+  ans:xs.map(x=>M('('+nS(x)+', '+nS(m*x+b)+')')).join(' · '),key:Object.fromEntries(xs.map((x,i)=>['y'+i,m*x+b])),
+  sol:xs.map(x=>`${M('x = '+nS(x))}: ${M('y = '+nS(m)+' · ('+nS(x)+') '+(b<0?'− ':'+ ')+Math.abs(b)+' = '+nS(m*x)+' '+(b<0?'− ':'+ ')+Math.abs(b)+' = '+nS(m*x+b))}`).concat([`בדיקה: כל פעם ש-x גדל ב-1, y ${m>0?'גדל':'קטן'} ב-${Math.abs(m)} (זה השיפוע).`])};
+}
+function genL5(){ // evaluate and invert in a story
+ const c=pick(LCTX)();let n,k;do{n=R(3,9)}while(c.m*n+c.b<=0);do{k=R(2,12)}while(k===n||c.m*k+c.b<=0);const Yv=c.m*n+c.b,Yk=c.m*k+c.b;
+ return{q:`${c.t} הפונקציה היא ${M(linStr(c.m,c.b,'mb'))}, כאשר x הוא ${c.x}.<br><b>א) ${c.ask(n)} &nbsp; ב) ${c.inv(Yk)}</b>`,
+  fields:[{k:'y',kind:'num',label:`א) (${c.u})`},{k:'x',kind:'num',label:`ב) ${c.x}`}],
+  check:v=>combine([checkNum(v.y,Yv,[[c.m*n,'forgot_b'],[c.b*n+c.m,'mb_swap_context'],[c.m+n+c.b,'arithmetic']]),checkNum(v.x,k,[[Yk/c.m,'forgot_b'],[(Yk+c.b)/c.m,'eq_sign']])]),
+  ans:`${Yv} ${c.u} · ${k}`,key:{y:Yv,x:k},
+  sol:[`א) מציבים ${M('x = '+n)}: ${M('y = '+nS(c.m)+' · '+n+' + '+c.b+' = '+Yv)}`,`ב) מציבים ${M('y = '+Yk)} ופותרים: ${M(Yk+' = '+nS(c.m)+'x + '+c.b)} ⟸ ${M(nS(c.m)+'x = '+nS(Yk-c.b))} ⟸ ${M('x = '+k)}`,`בדיקה: ${M(nS(c.m)+' · '+k+' + '+c.b+' = '+Yk)} ✓`]};
+}
+function genL6(){ // match lines to equations
+ const kind=pick(['par','opp','hor']);let A,B;
+ if(kind==='par'){const m=pick([-3,-2,2,3,4]);const b1=R(1,5),b2=-R(1,4);A={m,b:b1};B={m,b:b2}}
+ else if(kind==='opp'){const m=pick([1,2,3,5]),b=R(-2,3);A={m,b};B={m:-m,b}}
+ else{A={m:pick([-2,-1,1,2,3]),b:R(-2,3)};B={m:0,b:pick([-4,-3,4,5])}}
+ const swap=Math.random()<.5,labA=swap?'ב':'א',labB=swap?'א':'ב';
+ const lines=[{...A,label:labA,c:LINE_COL[swap?1:0]},{...B,label:labB,c:LINE_COL[swap?0:1]}];if(swap)lines.reverse();
+ const err=kind==='par'?'graph_b':'graph_m';
+ const mk=lab=>[{h:'ישר א',e:lab==='א'?null:err},{h:'ישר ב',e:lab==='ב'?null:err}];
+ const o1=mk(labA),o2=mk(labB);
+ return{q:`<b>התאימי כל פונקציה לישר שלה בגרף.</b><br>1) ${M(linStr(A.m,A.b,'mb'))} &nbsp;&nbsp; 2) ${M(linStr(B.m,B.b,'mb'))}`,
+  svg:lineSvg(lines),
+  fields:[{k:'a',kind:'choice',opts:o1,label:`1) ${M(linStr(A.m,A.b,'mb'))}`},{k:'b',kind:'choice',opts:o2,label:`2) ${M(linStr(B.m,B.b,'mb'))}`}],
+  check:v=>combine([checkChoice(v.a,o1),checkChoice(v.b,o2)]),
+  ans:`1 ⟵ ישר ${labA}, 2 ⟵ ישר ${labB}`,key:{a:labA==='א'?0:1,b:labB==='א'?0:1},
+  sol:[kind==='par'?`לשני הישרים אותו שיפוע (${M('m = '+nS(A.m))}), ולכן הם מקבילים. מבדילים לפי b: ישר ${labA} חותך את ציר y ב-${nS(A.b)}, וישר ${labB} ב-${nS(B.b)}.`
+   :kind==='opp'?`שני הישרים חותכים את ציר y באותה נקודה ${M('(0, '+nS(A.b)+')')}. מבדילים לפי השיפוע: ${M(linStr(A.m,A.b,'mb'))} ${A.m>0?'עולה':'יורדת'}, ולכן היא ישר ${labA}.`
+   :`${M(linStr(B.m,B.b,'mb'))} היא פונקציה קבועה (${M('m = 0')}), ולכן היא הישר האופקי, ישר ${labB}.`]};
+}
+function genL7(){ // read m and b from a graph
+ let m,b,x1,x2;do{m=pick([-3,-2,-1,1,2,3]);b=R(-4,4);x1=R(-4,0);x2=x1+R(1,3)}while(Math.abs(m*x1+b)>5||Math.abs(m*x2+b)>5||x2>5||b===0||Math.abs(m*x2+b-(m*x1+b))<1);
+ const y1=m*x1+b,y2=m*x2+b;
+ return{q:`<b>בגרף מסורטט ישר שעובר דרך הנקודות המסומנות. מהו השיפוע m, ומהו b?</b>`,
+  svg:lineSvg([{m,b}],[[x1,y1],[x2,y2]]),
+  fields:[{k:'m',kind:'num',label:'m ='},{k:'b',kind:'num',label:'b ='}],
+  check:v=>combine([checkNum(v.m,m,[[-m,'slope_sign'],[1/m,'slope_inverted'],[-1/m,'slope_inverted'],[b,'mb_order']]),checkNum(v.b,b,[[-b/m,'intercept_x'],[m,'mb_order'],[-b,'mb_sign']])]),
+  ans:`${M('m = '+nS(m))}, ${M('b = '+nS(b))} (${M(linStr(m,b,'mb'))})`,key:{m,b},
+  sol:[`שתי נקודות: ${M('('+nS(x1)+', '+nS(y1)+')')} ו-${M('('+nS(x2)+', '+nS(y2)+')')}`,`השיפוע: ${M('m = ('+nS(y2)+' − '+nS(y1)+') ÷ ('+nS(x2)+' − '+nS(x1)+') = '+nS(y2-y1)+' ÷ '+(x2-x1)+' = '+nS(m))}`,`הישר חותך את ציר y בגובה ${nS(b)}, ולכן ${M('b = '+nS(b))}.`]};
+}
+
 /* להוספת נושא חדש: מוסיפים כאן שורה עם isNew:true, ומיומנויות ב-SK עם t:'<מזהה הנושא>' */
 const TOPICS={
+ lin:{n:'פונקציה קווית',e:'📈',c:'var(--lin)',prior:.65,isNew:true,sub:'y = mx + b, טבלאות וגרפים'},
  solid:{n:'גליל וחרוט',e:'🍦',c:'var(--solid)',prior:.55,isNew:true,sub:'נפח, מעטפת ושטח פנים'},
- stat:{n:'סטטיסטיקה',e:'📊',c:'var(--stat)',prior:.45,upd:true,sub:'שכיחות, טווח, דיאגרמות, השוואת קבוצות'},
+ stat:{n:'סטטיסטיקה',e:'📊',c:'var(--stat)',prior:.45,sub:'שכיחות, טווח, דיאגרמות, השוואת קבוצות'},
  circ:{n:'מעגל',e:'⭕',c:'var(--circ)',prior:.5,sub:'היקף ושטח'},
  ratio:{n:'יחס',e:'⚖️',c:'var(--ratio)',prior:.15,sub:'צמצום, הגדלה, חלוקה'},
  pct:{n:'אחוזים',e:'💸',c:'var(--pct)',prior:.6,sub:'הנחות ואחוז הפוך'},
@@ -984,7 +1121,14 @@ const SK={
  B2:{t:'solid',n:'מעטפת ושטח פנים של גליל',w:2.4,prior:.35,g:genB2},
  B3:{t:'solid',n:'נפח חרוט',w:2,prior:.55,g:genB3},
  B4:{t:'solid',n:'מעטפת ושטח פנים של חרוט',w:2,prior:.55,g:genB4},
- B5:{t:'solid',n:'קו יוצר בחרוט (פיתגורס)',w:1.3,prior:.45,g:genB5}
+ B5:{t:'solid',n:'קו יוצר בחרוט (פיתגורס)',w:1.3,prior:.45,g:genB5},
+ L1:{t:'lin',n:'זיהוי m ו-b',w:1.2,prior:.8,g:genL1},
+ L2:{t:'lin',n:'עולה/יורדת וחיתוך עם ציר y',w:1.2,prior:.8,g:genL2},
+ L3:{t:'lin',n:'כתיבת פונקציה מסיפור',w:1.8,prior:.5,g:genL3},
+ L4:{t:'lin',n:'טבלת ערכים',w:1.5,prior:.7,g:genL4},
+ L5:{t:'lin',n:'הצבה ופתרון בסיפור',w:1.6,prior:.5,g:genL5},
+ L6:{t:'lin',n:'התאמת ישר לפונקציה',w:1.8,prior:.45,g:genL6},
+ L7:{t:'lin',n:'מציאת m ו-b מגרף',w:1.8,prior:.45,g:genL7}
 };
 const LEVELS=['מתחילה','מתאמנת','חוקרת','מחשבת','מומחית','אלופה','גאונית','אגדה'];
 const LV_XP=120;
@@ -999,7 +1143,8 @@ const BADGES=[
  {id:'ang',e:'📏',n:'אלופת הזוויות'},
  {id:'stat',e:'📊',n:'אלופת הסטטיסטיקה'},
  {id:'circ',e:'⭕',n:'אלופת המעגל'},
- {id:'solid',e:'🍦',n:'אלופת הגופים'}
+ {id:'solid',e:'🍦',n:'אלופת הגופים'},
+ {id:'lin',e:'📈',n:'אלופת הפונקציות'}
 ];
 const val=st=>st==='ok'?1:st==='partial'?.5:0;
 
