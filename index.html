@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
 <style>
-:root{--stat:#2f7bf5;--circ:#d43fc8;--ink:#2b2350;--muted:#6f6790;--line:#e7e2f7;--ratio:#7c5cff;--pct:#ff4f8b;--pyth:#0fa894;--ang:#ff8a00;--ok:#16a34a;--bad:#e11d48;--part:#d97706}
+:root{--solid:#16a34a;--stat:#2f7bf5;--circ:#d43fc8;--ink:#2b2350;--muted:#6f6790;--line:#e7e2f7;--ratio:#7c5cff;--pct:#ff4f8b;--pyth:#0fa894;--ang:#ff8a00;--ok:#16a34a;--bad:#e11d48;--part:#d97706}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:Rubik,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ffe3f1 0%,#ece8ff 45%,#dcf6f1 100%);background-attachment:fixed;min-height:100vh;font-size:17px;line-height:1.55}
@@ -95,6 +95,9 @@ button{font-family:inherit;cursor:pointer;border:0}
 .dtab th,.dtab td{border:1.5px solid #e7e2f7;padding:6px 10px;text-align:center;min-width:38px}
 .dtab th{background:#f6f3ff;font-weight:700;font-size:14px;text-align:right;white-space:nowrap}
 .dtab td.hi{background:#fff3c4;font-weight:800}
+.gcap{font-weight:800;margin-top:10px;color:var(--c)}
+.twofig{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.twofig svg{max-width:100%;height:auto}
 .rawlist{font-family:Rubik;font-weight:700;font-size:17px;letter-spacing:.5px;background:#f6f4fc;border-radius:14px;padding:10px 14px;margin:10px 0;line-height:1.9;word-spacing:3px}
 .inwrap{display:flex;flex-direction:row;align-items:center;gap:6px;direction:ltr;unicode-bidi:isolate}
 .sfx{font-size:24px;font-weight:800;color:var(--c)}
@@ -757,10 +760,191 @@ function checkFrac(ra,rb,num,den,traps=[]){
 function checkChoice(v,opts){if(v==null||v==='')return{st:'blank',e:'blank'};const o=opts[+v];return o.e?{st:'wrong',e:o.e}:{st:'ok'}}
 
 /* ===================== skills & topics ===================== */
+/* ===================== update: data changes, comparing groups, cylinder & cone ===================== */
+Object.assign(ERR,{
+ rel_change:{l:'שינוי הערכים לא משנה את השכיחות היחסית',t:'כשמוסיפים, מורידים או כופלים את כל הערכים, מספר הפעמים שכל ערך מופיע לא משתנה. לכן גם השכיחות היחסית לא משתנה.'},
+ no_change:{l:'שכחת לשנות את הערכים',t:'הטווח והשכיח זזים יחד עם הנתונים: אם כל המחירים עלו ב-5 ₪, גם הקטן ביותר, הגדול ביותר והשכיח עולים ב-5 ₪.'},
+ pct_additive:{l:'הוספת את האחוז כמספר',t:'עלייה של 20% היא כפל ב-1.2, ולא הוספה של 20. ירידה של 10% היא כפל ב-0.9.'},
+ abs_vs_rel:{l:'השווית מספרים ולא אחוזים',t:'כשהקבוצות בגדלים שונים, משווים שכיחות יחסית (אחוזים), ולא את מספר התלמידים.'},
+ chart_choice:{l:'הדיאגרמה הפחות מתאימה',t:'עוגה מראה איזה חלק מהשלם כל קבוצה תופסת. עמודות מראות כמויות, ובהן קל להשוות מי הגדול ומי הקטן.'},
+ solid_formula_swap:{l:'בלבול בין הנוסחאות',t:'נפח גליל: V = πR²h. מעטפת גליל: M = 2πRh. נפח חרוט: V = πR²h ÷ 3. מעטפת חרוט: M = πRℓ.'},
+ cone_third:{l:'שכחת לחלק ב-3',t:'נפח חרוט הוא שליש מנפח גליל עם אותו בסיס ואותו גובה: V = π · R² · h ÷ 3.'},
+ cone_third_wrong:{l:'חילקת ב-3 בגליל',t:'רק בחרוט מחלקים ב-3. נפח גליל: V = π · R² · h.'},
+ slant_vs_height:{l:'בלבול בין הגובה h לקו היוצר ℓ',t:'בנפח משתמשים בגובה h (הקו המקווקו מהקודקוד לבסיס). במעטפת של חרוט משתמשים בקו היוצר ℓ (הצלע המשופעת).'},
+ surface_missing_M:{l:'שכחת את המעטפת',t:'שטח הפנים = מעטפת + בסיסים: F = M + 2πR². שני הבסיסים לבדם הם רק חלק מהשטח.'},
+ surface_one_base:{l:'ספרת בסיס אחד בלבד',t:'לגליל יש שני בסיסים (למעלה ולמטה): F = M + 2 · π · R².'},
+ surface_two_bases_cone:{l:'לחרוט יש בסיס אחד',t:'שטח הפנים של חרוט: F = M + π · R², עם בסיס אחד בלבד.'},
+ surface_missing_base:{l:'שכחת את הבסיס',t:'שטח הפנים = מעטפת + בסיס. המעטפת לבדה היא רק הצד.'}
+});
+/* ---- statistics: changing all the data ---- */
+const TRCTX=[
+ {d:'המחירים של צמידים בדוכן תכשיטים',vals:[20,25,30,40,60],vl:'מחיר (₪)',fl:'מספר הצמידים',who:'צמידים',what:'המחיר של כל צמיד',it:'המחיר'},
+ {d:'השכר לשעה של בייביסיטריות בשכונה',vals:[35,40,45,50,60],vl:'שכר לשעה (₪)',fl:'מספר הבייביסיטריות',who:'בייביסיטריות',what:'השכר לשעה של כל בייביסיטר',it:'השכר'},
+ {d:'המחירים של עוגות בקונדיטוריה',vals:[40,60,80,100,120],vl:'מחיר (₪)',fl:'מספר העוגות',who:'עוגות',what:'המחיר של כל עוגה',it:'המחיר'},
+ {d:'המחיר לטיול עם כלב אצל הדוג-ווקריות בעיר',vals:[30,40,50,60,80],vl:'מחיר (₪)',fl:'מספר הדוג-ווקריות',who:'דוג-ווקריות',what:'המחיר של כל טיול',it:'המחיר'}
+];
+const r2=x=>Math.round(x*100)/100;
+function genS9(){
+ const c=pick(TRCTX),k=c.vals.length,N=R(16,30),f=makeFreqs(k,N);
+ const kind=pick(['add','sub','up','down']),a=pick([5,10,15]),p=pick([10,20,50]);
+ const fn=kind==='add'?v=>v+a:kind==='sub'?v=>v-a:kind==='up'?v=>r2(v*(1+p/100)):v=>r2(v*(1-p/100));
+ const bad=kind==='add'?v=>v-a:kind==='sub'?v=>v+a:kind==='up'?v=>v+p:v=>v-p;
+ const ev={add:`העלו את ${c.what} ב-${a} ₪`,sub:`הורידו את ${c.what} ב-${a} ₪`,up:`העלו את ${c.what} ב-${p}%`,down:`הורידו את ${c.what} ב-${p}%`}[kind];
+ const nv=c.vals.map(fn),mi=f.indexOf(Math.max(...f)),lo=nv[0],hi=nv[k-1],mode=nv[mi];
+ const tj=pick([0,k-1]),opts=[{h:'לא השתנתה',e:null},{h:'השתנתה',e:'rel_change'}];
+ const err=kind==='up'||kind==='down'?'pct_additive':'arithmetic';
+ return{q:`בטבלה מתוארים ${c.d}.${tableHtml(c.vl,c.fl,c.vals,f)}יום אחד ${ev}.<br><b>א) מהו טווח הנתונים עכשיו? &nbsp; ב) מהו השכיח עכשיו? &nbsp; ג) האם השכיחות היחסית של ${c.it} ה${tj===0?'נמוך':'גבוה'} ביותר השתנתה?</b>`,
+  fields:[{k:'a',kind:'num',label:'א) הטווח: מ-'},{k:'b',kind:'num',label:'עד'},{k:'m',kind:'num',label:'ב) השכיח'},{k:'c',kind:'choice',opts,label:'ג) השכיחות היחסית'}],
+  check:v=>combine([checkNum(v.a,lo,[[c.vals[0],'no_change'],[bad(c.vals[0]),err],[f[0],'val_freq_swap']]),checkNum(v.b,hi,[[c.vals[k-1],'no_change'],[bad(c.vals[k-1]),err]]),
+   checkNum(v.m,mode,[[c.vals[mi],'no_change'],[bad(c.vals[mi]),err],[f[mi],'val_freq_swap']]),checkChoice(v.c,opts)]),
+  ans:`טווח ${M(lo+' – '+hi)} · שכיח ${mode} · לא השתנתה`,key:{a:lo,b:hi,m:mode,c:0},
+  sol:[`משנים כל ערך בטבלה, והשכיחויות נשארות כמו שהיו:${tableHtml(c.vl,c.fl,nv,f)}`,kind==='up'||kind==='down'?`${kind==='up'?'עלייה':'ירידה'} של ${p}% היא כפל ב-${M(String(1+(kind==='up'?p:-p)/100))}. למשל ${M(c.vals[0]+' · '+(1+(kind==='up'?p:-p)/100)+' = '+lo)}`:`${kind==='add'?'מוסיפים':'מורידים'} ${a} לכל ערך.`,
+   `הטווח עכשיו: ${M(lo+' – '+hi)}. השכיח זז יחד עם הנתונים: ${M(c.vals[mi]+' → '+mode)}`,`מספר ה${c.who} בכל ${c.it==='השכר'?'שכר':'מחיר'} לא השתנה, ולכן השכיחות היחסית לא השתנתה.`]};
+}
+/* ---- statistics: comparing two groups ---- */
+const GRPCTX=[
+ {d:'ציוני מבחן בשתי כיתות',g:['כיתה ח׳1','כיתה ח׳2'],vl:'הציון',fl:'מספר התלמידים',vals:[7,8,9],who:'תלמידים',pre:'שקיבלו ציון'},
+ {d:'דירוג (בכוכבים) של עוגות בשתי תחרויות אפייה',g:['תחרות א׳','תחרות ב׳'],vl:'דירוג',fl:'מספר העוגות',vals:[3,4,5],who:'עוגות',pre:'שקיבלו דירוג'},
+ {d:'הגיל (בשנים) של הכלבים בשני מקלטים לבעלי חיים',g:['מקלט א׳','מקלט ב׳'],vl:'גיל',fl:'מספר הכלבים',vals:[1,2,3],who:'כלבים',pre:'בגיל'},
+ {d:'מידות השמלות שנמכרו בשתי חנויות',g:['חנות א׳','חנות ב׳'],vl:'מידה',fl:'מספר השמלות',vals:[36,38,40],who:'שמלות',pre:'במידה'}
+];
+function genS10(){
+ const c=pick(GRPCTX);let NA,NB,fa,fb,j;
+ do{NA=pick([20,25,40,50]);NB=pick([20,25,40,50]);j=R(0,2);fa=R(2,NA-4);fb=R(2,NB-4)}while(NA===NB||fa===fb||fa*NB===fb*NA||!((fa>fb)!==(fa/NA>fb/NB))||(fa*100)%NA||(fb*100)%NB);
+ const rest=(N,x)=>{const r=N-x,a=R(1,r-1);return[a,r-a]};
+ const FA=rest(NA,fa),FB=rest(NB,fb),fA=[0,0,0],fB=[0,0,0];fA[j]=fa;fB[j]=fb;
+ let t=0;for(let i=0;i<3;i++)if(i!==j){fA[i]=FA[t];fB[i]=FB[t];t++}
+ const pa=fa*100/NA,pb=fb*100/NB,win=pa>pb?0:1;
+ const opts=[{h:c.g[0],e:win===0?null:'abs_vs_rel'},{h:c.g[1],e:win===1?null:'abs_vs_rel'}];
+ const tA=`<div class="gcap">${c.g[0]}</div>${tableHtml(c.vl,c.fl,c.vals,fA,j)}`,tB=`<div class="gcap">${c.g[1]}</div>${tableHtml(c.vl,c.fl,c.vals,fB,j)}`;
+ return{q:`${c.d}:${tA}${tB}<b>א) איזה אחוז מה${c.who} ${c.pre} ${c.vals[j]} ב${c.g[0]}? &nbsp; ב) וב${c.g[1]}? &nbsp; ג) איפה יש יותר ${c.who} ${c.pre} ${c.vals[j]} <u>יחסית</u> לגודל הקבוצה?</b>`,
+  fields:[{k:'a',kind:'num',label:`א) ${c.g[0]} (%)`},{k:'b',kind:'num',label:`ב) ${c.g[1]} (%)`},{k:'c',kind:'choice',opts,label:'ג) יחסית יותר'}],
+  check:v=>combine([checkNum(v.a,pa,[[fa,'pct_convert'],[fa/NA,'pct_convert'],[c.vals[j]*100/NA,'rel_used_value']]),checkNum(v.b,pb,[[fb,'pct_convert'],[fb/NB,'pct_convert'],[c.vals[j]*100/NB,'rel_used_value']]),checkChoice(v.c,opts)]),
+  ans:`${pa}% · ${pb}% · ${c.g[win]}`,key:{a:pa,b:pb,c:win},
+  sol:[`ב${c.g[0]}: ${M(fa+'/'+NA+' · 100 = '+pa+'%')}`,`ב${c.g[1]}: ${M(fb+'/'+NB+' · 100 = '+pb+'%')}`,`במספרים, ${fa>fb?c.g[0]:c.g[1]} גדולה יותר (${Math.max(fa,fb)} מול ${Math.min(fa,fb)}), אבל יחסית לגודל הקבוצה ${c.g[win]} מובילה.`]};
+}
+/* ---- statistics: from relative frequency back to the value ---- */
+function genS11(){
+ let o;do{o=numCtx(0,0,[20,25,40,50])}while(!o.f.some(x=>o.f.filter(y=>y===x).length===1));
+ const {c,N,f}=o,cand=f.map((x,i)=>i).filter(i=>f.filter(y=>y===f[i]).length===1),j=pick(cand),fr=f[j],g=gcd(fr,N);
+ const form=pick(['pct','frac','dec']),txt=form==='pct'?M(r2(fr*100/N)+'%'):form==='frac'?M((fr/g)+'/'+(N/g)):M(String(r2(fr/N)));
+ const asPct=c.vals.indexOf(r2(fr*100/N));
+ return{q:`בטבלה מתוארות ${c.d}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>${c.vq} ששכיחותו היחסית היא ${txt}?</b>`,
+  fields:[{k:'v',kind:'num',label:c.vl.replace(/\s*\(.*\)/,'')}],
+  check:v=>checkNum(v.v,c.vals[j],[[fr,'val_freq_swap'],[asPct>=0?c.vals[asPct]:null,'pct_convert']]),
+  ans:String(c.vals[j]),key:{v:c.vals[j]},
+  sol:[`סך כל השכיחויות: ${M(f.join('+')+' = '+N)}`,`השכיחות שמתאימה ל-${txt}: ${M(txt.replace(/<[^>]+>/g,'')+' מתוך '+N+' = '+fr)}`,`בטבלה, השכיחות ${fr} שייכת לערך <b>${c.vals[j]}</b>.`]};
+}
+/* ---- statistics: which chart fits ---- */
+function genS12(){
+ const c=pick(CATCTX),k=c.cats.length,N=20*pick([1,2]),f=makeFreqs(k,N);
+ const q=pick([{t:`איזה חלק מכל ה${c.who} שייך לכל קטגוריה (חלק מהשלם)`,a:1},{t:'כמה יש בדיוק בכל קטגוריה',a:0},{t:'באיזו קטגוריה יש הכי מעט, כשההבדלים קטנים',a:0},{t:'שכל הקטגוריות יחד הן 100%',a:1}]);
+ const opts=[{h:'דיאגרמת עמודות',e:q.a===0?null:'chart_choice'},{h:'דיאגרמת עוגה',e:q.a===1?null:'chart_choice'}];
+ return{q:`${c.d.replace(/[:?]$/,'')}. אותם נתונים מוצגים בשתי דיאגרמות.<div class="twofig">${barSvg(c.cats,f,'',c.fl)}${pieSvg(c.cats,f.map(x=>x/N))}</div><b>איזו דיאגרמה מראה בצורה הברורה ביותר ${q.t}?</b>`,
+  fields:[{k:'c',kind:'choice',opts}],check:v=>checkChoice(v.c,opts),ans:opts[q.a].h,key:{c:q.a},
+  sol:['דיאגרמת עוגה: כל הגזרות יחד הן העיגול השלם (100%), ולכן רואים בה איזה חלק מהשלם כל קטגוריה תופסת.','דיאגרמת עמודות: לפי הציר האנכי רואים כמה בדיוק יש בכל קטגוריה, וקל להשוות בין עמודות גם כשההבדלים קטנים.']};
+}
+/* ---- cylinder & cone ---- */
+function cylSvg(Rl,hl){
+ const W=250,H=232,cx=115,rx=72,ry=18,T=36,B=186;
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" direction="ltr" font-family="Rubik">
+ <path d="M${cx-rx},${T} L${cx-rx},${B} A${rx},${ry} 0 0 0 ${cx+rx},${B} L${cx+rx},${T}" fill="#e7f7ee" stroke="#16a34a" stroke-width="2.5"/>
+ <path d="M${cx-rx},${B} A${rx},${ry} 0 0 1 ${cx+rx},${B}" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+ <ellipse cx="${cx}" cy="${T}" rx="${rx}" ry="${ry}" fill="#c9f0d8" stroke="#16a34a" stroke-width="2.5"/>
+ <line x1="${cx}" y1="${B}" x2="${cx+rx}" y2="${B}" stroke="#2b2350" stroke-width="2"/><circle cx="${cx}" cy="${B}" r="3.5" fill="#2b2350"/>
+ <text x="${cx+rx/2}" y="${B+34}" text-anchor="middle" font-size="15" font-weight="800" fill="#e11d48">${Rl}</text>
+ <line x1="${cx+rx+22}" y1="${T}" x2="${cx+rx+22}" y2="${B}" stroke="#2b2350" stroke-width="1.6"/><path d="M${cx+rx+17},${T+7} L${cx+rx+22},${T} L${cx+rx+27},${T+7} M${cx+rx+17},${B-7} L${cx+rx+22},${B} L${cx+rx+27},${B-7}" fill="none" stroke="#2b2350" stroke-width="1.6"/>
+ <text x="${cx+rx+30}" y="${(T+B)/2+5}" font-size="15" font-weight="800" fill="#e11d48">${hl}</text></svg>`;
+}
+function coneSvg(Rl,hl,ll){
+ const W=250,H=235,cx=115,rx=78,ry=19,A=22,B=195;
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" direction="ltr" font-family="Rubik">
+ <path d="M${cx-rx},${B} L${cx},${A} L${cx+rx},${B} A${rx},${ry} 0 0 1 ${cx-rx},${B}" fill="#e7f7ee" stroke="#16a34a" stroke-width="2.5"/>
+ <path d="M${cx-rx},${B} A${rx},${ry} 0 0 1 ${cx+rx},${B}" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+ ${hl?`<line x1="${cx}" y1="${A}" x2="${cx}" y2="${B}" stroke="#2b2350" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M${cx},${B-12} L${cx+12},${B-12} L${cx+12},${B}" fill="none" stroke="#2b2350" stroke-width="1.4"/><text x="${cx-8}" y="${(A+B)/2+10}" text-anchor="end" font-size="15" font-weight="800" fill="#e11d48">${hl}</text>`:''}
+ <line x1="${cx}" y1="${B}" x2="${cx+rx}" y2="${B}" stroke="#2b2350" stroke-width="2"/><circle cx="${cx}" cy="${B}" r="3.5" fill="#2b2350"/>
+ <text x="${cx+rx/2+6}" y="${B+20}" text-anchor="middle" font-size="15" font-weight="800" fill="#e11d48">${Rl}</text>
+ ${ll?`<text x="${cx+rx/2+16}" y="${(A+B)/2-4}" font-size="15" font-weight="800" fill="#e11d48">${ll}</text>`:''}</svg>`;
+}
+const CYL=[
+ {o:'תבנית עוגה עגולה',V:'כמה בלילה (בסמ"ק) נכנסת בתבנית מלאה עד הסוף?',lo:8,hi:12,hl:5,hh:8},
+ {o:'נר ריחני בצורת גליל',V:'כמה שעווה (בסמ"ק) יש בנר?',lo:3,hi:5,hl:6,hh:12},
+ {o:'צנצנת עוגיות',V:'מה נפח הצנצנת (בסמ"ק)?',lo:5,hi:8,hl:12,hh:20},
+ {o:'ספל שוקו חם',V:'כמה שוקו (בסמ"ק) נכנס בספל מלא?',lo:3,hi:5,hl:8,hh:11},
+ {o:'קופסת שימורים של אוכל לחתולים',V:'מה נפח הקופסה (בסמ"ק)?',lo:3,hi:5,hl:4,hh:8},
+ {o:'קופסה עגולה לכובעים',V:'מה נפח הקופסה (בסמ"ק)?',lo:12,hi:20,hl:15,hh:25}
+];
+const CYLS=[
+ {o:'קופסה עגולה לכובעים (עם מכסה)',M:'כמה נייר מעוטר (בסמ"ר) צריך כדי לעטוף רק את הדופן (המעטפת)?',F:'וכמה נייר צריך לעטוף את כל הקופסה, כולל המכסה והתחתית (שטח הפנים)?',lo:12,hi:20,hl:15,hh:25},
+ {o:'צנצנת עוגיות סגורה',M:'מה השטח של התווית שמקיפה את כל הדופן (המעטפת, בסמ"ר)?',F:'מה שטח הפנים של כל הצנצנת הסגורה (בסמ"ר)?',lo:5,hi:8,hl:12,hh:20},
+ {o:'פחית שתייה',M:'מה שטח הדופן של הפחית (המעטפת, בסמ"ר)?',F:'כמה פח (בסמ"ר) צריך כדי לייצר את כל הפחית, כולל המכסה והתחתית?',lo:3,hi:4,hl:10,hh:13},
+ {o:'עוגת שכבות עגולה',M:'כמה סמ"ר של פונדנט צריך כדי לכסות רק את הדופן של העוגה?',F:'כמה פונדנט (בסמ"ר) צריך כדי לכסות את כל העוגה, כולל למעלה ולמטה?',lo:8,hi:12,hl:8,hh:12}
+];
+const CONE=[
+ {o:'גביע גלידה',V:'כמה גלידה (בסמ"ק) נכנסת בגביע עד השפה?',M:'מה שטח הוופל שממנו עשוי הגביע (המעטפת, בסמ"ר)?',F:null,u:'ס"מ'},
+ {o:'כובע יום הולדת',V:'מה נפח הכובע (בסמ"ק)?',M:'כמה קרטון מנצנץ (בסמ"ר) צריך לכובע (המעטפת)?',F:null,u:'ס"מ'},
+ {o:'שקית זילוף בצורת חרוט',V:'כמה קרם (בסמ"ק) נכנס בשקית?',M:'מה שטח הניילון של השקית (המעטפת, בסמ"ר)?',F:null,u:'ס"מ'},
+ {o:'אוהל בצורת חרוט עם רצפה',V:'מה נפח האוהל (במ"ק)?',M:'כמה בד (במ"ר) צריך לדפנות האוהל (המעטפת)?',F:'וכמה בד צריך לכל האוהל, כולל הרצפה (שטח הפנים, במ"ר)?',u:'מ\''},
+ {o:'כוס נייר בצורת חרוט עם מכסה',V:'כמה מים (בסמ"ק) נכנסים בכוס?',M:'מה שטח הנייר של דופן הכוס (המעטפת, בסמ"ר)?',F:'ומה שטח הפנים של הכוס עם המכסה העגול (בסמ"ר)?',u:'ס"מ'}
+];
+const CTRI=[[3,4,5],[4,3,5],[5,12,13],[6,8,10],[8,6,10],[9,12,15],[12,9,15],[8,15,17],[12,5,13],[7,24,25]];
+const piv=x=>Math.round(x*100)/100;
+function genB1(){ // cylinder volume
+ const o=pick(CYL),Rr=R(o.lo,o.hi),h=R(o.hl,o.hh),useD=Math.random()<.3,d=2*Rr,k=Rr*Rr*h,V=piv(3.14*k);
+ return{q:`${o.o}: ${useD?`הקוטר ${d} ס"מ`:`הרדיוס ${Rr} ס"מ`}, והגובה ${h} ס"מ.<br><b>${o.V}</b> <span class="hint">רשמי ככפולה של π ובערך מספרי (π ≈ 3.14).</span>`,
+  svg:cylSvg(useD?'d = '+d:'R = '+Rr,'h = '+h),
+  fields:[{k:'k',kind:'num',label:'V =  ___ π',sfx:'π'},{k:'x',kind:'num',label:'V במספרים (סמ"ק)'}],
+  check:v=>combine([checkPi(v.k,k,[[2*Rr*h,'solid_formula_swap'],[k/3,'cone_third_wrong'],[d*d*h,'circ_diameter'],[V,'pi_form'],[Rr*h*2,'sq_doubled']]),
+   checkPi(v.x,V,[[piv(6.28*Rr*h),'solid_formula_swap'],[piv(3.14*k/3),'cone_third_wrong'],[piv(3.14*d*d*h),'circ_diameter'],[piv(3.14*Rr*Rr),'arithmetic']])]),
+  ans:`${M(k+'π')} ≈ ${M(V+' סמ"ק')}`,key:{k,x:V},
+  sol:[useD?`רדיוס = חצי קוטר: ${M('R = '+d+' ÷ 2 = '+Rr)}`:`${M('R = '+Rr+', h = '+h)}`,`${M('V = π · R² · h = π · '+Rr+'² · '+h+' = π · '+Rr*Rr+' · '+h+' = '+k+'π')}`,`${M('V ≈ '+k+' · 3.14 = '+V)} סמ"ק`,`כלומר: שטח הבסיס (${M(piv(3.14*Rr*Rr)+'')}) כפול הגובה (${h}).`]};
+}
+function genB2(){ // cylinder lateral + total surface
+ const o=pick(CYLS),Rr=R(o.lo,o.hi),h=R(o.hl,o.hh),Mv=piv(6.28*Rr*h),Bs=piv(3.14*Rr*Rr),F=piv(Mv+2*Bs);
+ return{q:`${o.o}: הרדיוס ${Rr} ס"מ והגובה ${h} ס"מ.<br><b>א) ${o.M} &nbsp; ב) ${o.F}</b> <span class="hint">(π ≈ 3.14)</span>`,
+  svg:cylSvg('R = '+Rr,'h = '+h),
+  fields:[{k:'m',kind:'num',label:'א) M (סמ"ר)'},{k:'f',kind:'num',label:'ב) F (סמ"ר)'}],
+  check:v=>combine([checkPi(v.m,Mv,[[piv(3.14*Rr*h),'circ_forgot2'],[piv(3.14*Rr*Rr*h),'solid_formula_swap'],[piv(6.28*Rr),'solid_formula_swap']]),
+   checkPi(v.f,F,[[piv(2*Bs),'surface_missing_M'],[piv(Mv+Bs),'surface_one_base'],[piv(Mv+2*6.28*Rr),'circ_formula_swap'],[Mv,'surface_missing_M'],[piv(3.14*Rr*h+2*Bs),'circ_forgot2']])]),
+  ans:`${M('M = '+Mv)} · ${M('F = '+F)}`,key:{m:Mv,f:F},
+  sol:[`מעטפת: ${M('M = 2 · π · R · h = 2 · 3.14 · '+Rr+' · '+h+' = '+Mv)}`,`בסיס אחד: ${M('π · R² = 3.14 · '+Rr*Rr+' = '+Bs)}`,`שטח פנים = מעטפת + שני בסיסים: ${M('F = '+Mv+' + 2 · '+Bs+' = '+F)}`]};
+}
+function genB3(){ // cone volume
+ const o=pick(CONE),[Rr,h,l]=pick(CTRI),k=Rr*Rr*h/3,V=piv(3.14*k),u=o.u,cu=u==='מ\''?'מ"ק':'סמ"ק';
+ return{q:`${o.o}: רדיוס הבסיס ${Rr} ${u}, הגובה ${h} ${u}, ואורך הקו היוצר ${l} ${u}.<br><b>${o.V}</b> <span class="hint">רשמי ככפולה של π ובערך מספרי (π ≈ 3.14).</span>`,
+  svg:coneSvg('R = '+Rr,'h = '+h,'ℓ = '+l),
+  fields:[{k:'k',kind:'num',label:'V =  ___ π',sfx:'π'},{k:'x',kind:'num',label:`V במספרים (${cu})`}],
+  check:v=>combine([checkPi(v.k,k,[[Rr*Rr*h,'cone_third'],[Rr*Rr*l/3,'slant_vs_height'],[Rr*Rr*l,'cone_third'],[Rr*l,'solid_formula_swap'],[V,'pi_form']]),
+   checkPi(v.x,V,[[piv(3.14*Rr*Rr*h),'cone_third'],[piv(3.14*Rr*Rr*l/3),'slant_vs_height'],[piv(3.14*Rr*l),'solid_formula_swap'],[piv(3.14*Rr*Rr),'cone_third']])]),
+  ans:`${M(k+'π')} ≈ ${M(V+' '+cu)}`,key:{k,x:V},
+  sol:[`בנפח משתמשים בגובה ${M('h = '+h)} (לא בקו היוצר ${l}).`,`${M('V = π · R² · h ÷ 3 = π · '+Rr*Rr+' · '+h+' ÷ 3 = '+k+'π')}`,`${M('V ≈ '+k+' · 3.14 = '+V)} ${cu}`]};
+}
+function genB4(){ // cone lateral (+ total when there is a base)
+ const o=pick(CONE),[Rr,h,l]=pick(CTRI),u=o.u,su=u==='מ\''?'מ"ר':'סמ"ר',Mv=piv(3.14*Rr*l),Bs=piv(3.14*Rr*Rr),F=piv(Mv+Bs);
+ const mtr=[[piv(3.14*Rr*h),'slant_vs_height'],[piv(6.28*Rr*l),'solid_formula_swap'],[piv(3.14*Rr*Rr*h/3),'solid_formula_swap']];
+ const fields=[{k:'m',kind:'num',label:`${o.F?'א) ':''}M (${su})`}];if(o.F)fields.push({k:'f',kind:'num',label:`ב) F (${su})`});
+ return{q:`${o.o}: רדיוס הבסיס ${Rr} ${u}, הגובה ${h} ${u}, ואורך הקו היוצר ${l} ${u}.<br><b>${o.F?'א) ':''}${o.M}${o.F?' &nbsp; ב) '+o.F:''}</b> <span class="hint">(π ≈ 3.14)</span>`,
+  svg:coneSvg('R = '+Rr,'h = '+h,'ℓ = '+l),fields,
+  check:v=>{const a=checkPi(v.m,Mv,mtr);if(!o.F)return a;return combine([a,checkPi(v.f,F,[[piv(Mv+2*Bs),'surface_two_bases_cone'],[Bs,'surface_missing_base'],[piv(3.14*Rr*h+Bs),'slant_vs_height'],[Mv,'surface_missing_base']])])},
+  ans:`${M('M = '+Mv)}${o.F?' · '+M('F = '+F):''}`,key:o.F?{m:Mv,f:F}:{m:Mv},
+  sol:[`במעטפת של חרוט משתמשים בקו היוצר ${M('ℓ = '+l)} (לא בגובה ${h}).`,`${M('M = π · R · ℓ = 3.14 · '+Rr+' · '+l+' = '+Mv)}`,...(o.F?[`${M('F = M + π · R² = '+Mv+' + '+Bs+' = '+F)} (בסיס אחד בלבד)`]:[])]};
+}
+function genB5(){ // cone: slant height from R and h, then lateral area
+ const o=pick(CONE.filter(x=>x.u==='ס"מ')),[Rr,h,l]=pick(CTRI),Mv=piv(3.14*Rr*l);
+ return{q:`${o.o}: רדיוס הבסיס ${Rr} ס"מ והגובה ${h} ס"מ. אורך הקו היוצר לא ידוע.<br><b>א) מהו אורך הקו היוצר ℓ? &nbsp; ב) ${o.M}</b> <span class="hint">(רמז: הגובה, הרדיוס והקו היוצר יוצרים משולש ישר-זווית)</span>`,
+  svg:coneSvg('R = '+Rr,'h = '+h,'ℓ = ?'),
+  fields:[{k:'l',kind:'num',label:'א) ℓ (ס"מ)'},{k:'m',kind:'num',label:'ב) M (סמ"ר)'}],
+  check:v=>combine([checkNum(v.l,l,[[Rr+h,'no_square'],[Rr*Rr+h*h,'no_root'],[Math.sqrt(Math.abs(h*h-Rr*Rr)),'hyp_sub'],[Math.sqrt(2*Rr+h*h),'sq_doubled'],[Math.sqrt(Rr*Rr+2*h),'sq_doubled'],[Math.sqrt(2*Rr+2*h),'sq_doubled']]),
+   checkPi(v.m,Mv,[[piv(3.14*Rr*h),'slant_vs_height'],[piv(6.28*Rr*l),'solid_formula_swap']])]),
+  ans:`${M('ℓ = '+l)} · ${M('M = '+Mv)}`,key:{l,m:Mv},
+  sol:[`פיתגורס במשולש (גובה, רדיוס, קו יוצר): ${M('ℓ² = '+Rr+'² + '+h+'² = '+Rr*Rr+' + '+h*h+' = '+l*l)}`,`${M('ℓ = √'+l*l+' = '+l)}`,`${M('M = π · R · ℓ = 3.14 · '+Rr+' · '+l+' = '+Mv)}`]};
+}
+
 /* להוספת נושא חדש: מוסיפים כאן שורה עם isNew:true, ומיומנויות ב-SK עם t:'<מזהה הנושא>' */
 const TOPICS={
- stat:{n:'סטטיסטיקה',e:'📊',c:'var(--stat)',prior:.45,isNew:true,sub:'שכיחות, שכיח, טווח, דיאגרמות'},
- circ:{n:'מעגל',e:'⭕',c:'var(--circ)',prior:.5,isNew:true,sub:'היקף ושטח'},
+ solid:{n:'גליל וחרוט',e:'🍦',c:'var(--solid)',prior:.55,isNew:true,sub:'נפח, מעטפת ושטח פנים'},
+ stat:{n:'סטטיסטיקה',e:'📊',c:'var(--stat)',prior:.45,upd:true,sub:'שכיחות, טווח, דיאגרמות, השוואת קבוצות'},
+ circ:{n:'מעגל',e:'⭕',c:'var(--circ)',prior:.5,sub:'היקף ושטח'},
  ratio:{n:'יחס',e:'⚖️',c:'var(--ratio)',prior:.15,sub:'צמצום, הגדלה, חלוקה'},
  pct:{n:'אחוזים',e:'💸',c:'var(--pct)',prior:.6,sub:'הנחות ואחוז הפוך'},
  pyth:{n:'פיתגורס',e:'📐',c:'var(--pyth)',prior:.5,sub:'יתר, ניצב, חזקות'},
@@ -791,7 +975,16 @@ const SK={
  C1:{t:'circ',n:'היקף מעגל',w:2,prior:.5,g:genC1},
  C2:{t:'circ',n:'שטח עיגול',w:2,prior:.45,g:genC2},
  C3:{t:'circ',n:'מהיקף לרדיוס ולקוטר',w:1.5,prior:.4,g:genC3},
- C4:{t:'circ',n:'פי כמה? היקף מול שטח',w:1,prior:.4,g:genC4}
+ C4:{t:'circ',n:'פי כמה? היקף מול שטח',w:1,prior:.4,g:genC4},
+ S9:{t:'stat',n:'שינוי כל הנתונים (טווח, שכיח)',w:2,prior:.4,g:genS9},
+ S10:{t:'stat',n:'השוואת שתי קבוצות',w:1.6,prior:.4,g:genS10},
+ S11:{t:'stat',n:'משכיחות יחסית לערך',w:1.5,prior:.35,g:genS11},
+ S12:{t:'stat',n:'איזו דיאגרמה מתאימה',w:.7,prior:.6,g:genS12},
+ B1:{t:'solid',n:'נפח גליל',w:2,prior:.6,g:genB1},
+ B2:{t:'solid',n:'מעטפת ושטח פנים של גליל',w:2.4,prior:.35,g:genB2},
+ B3:{t:'solid',n:'נפח חרוט',w:2,prior:.55,g:genB3},
+ B4:{t:'solid',n:'מעטפת ושטח פנים של חרוט',w:2,prior:.55,g:genB4},
+ B5:{t:'solid',n:'קו יוצר בחרוט (פיתגורס)',w:1.3,prior:.45,g:genB5}
 };
 const LEVELS=['מתחילה','מתאמנת','חוקרת','מחשבת','מומחית','אלופה','גאונית','אגדה'];
 const LV_XP=120;
@@ -805,7 +998,8 @@ const BADGES=[
  {id:'pyth',e:'📐',n:'אלופת פיתגורס'},
  {id:'ang',e:'📏',n:'אלופת הזוויות'},
  {id:'stat',e:'📊',n:'אלופת הסטטיסטיקה'},
- {id:'circ',e:'⭕',n:'אלופת המעגל'}
+ {id:'circ',e:'⭕',n:'אלופת המעגל'},
+ {id:'solid',e:'🍦',n:'אלופת הגופים'}
 ];
 const val=st=>st==='ok'?1:st==='partial'?.5:0;
 
@@ -813,6 +1007,8 @@ const val=st=>st==='ok'?1:st==='partial'?.5:0;
 const KEY='shira-math-v1';
 const blank=()=>({v:1,sel:null,name:'',xp:0,pages:[],days:[],badges:[],updated:0});
 let S=(()=>{try{const r=localStorage.getItem(KEY);if(r)return Object.assign(blank(),JSON.parse(r))}catch(e){}return blank()})();
+(function(){const all=Object.keys(TOPICS);if(!S.seenT)S.seenT=['ratio','pct','pyth','ang','stat','circ'];
+ const fresh=all.filter(t=>!S.seenT.includes(t));if(fresh.length){if(S.sel)S.sel=[...new Set([...S.sel,...fresh])];S.seenT=[...S.seenT,...fresh];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}})();
 let db=null,dbOk=true,writing=false,pendingWrite=false,syncMsg='';
 function setSync(m){syncMsg=m;const el=document.getElementById('sync');if(el)el.textContent=m}
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushRemote()}
@@ -889,7 +1085,7 @@ function renderHome(){
  const sel=new Set(selTopics());
  const tcards=Object.entries(TOPICS).map(([k,t])=>{
   const s=topicStats(k);const acc=s.acc==null?t.prior:s.acc;const stars=acc>=.9?3:acc>=.7?2:acc>=.45?1:0;
-  return `<button class="tcard pickable ${sel.has(k)?'sel':''}" data-t="${k}" style="--c:${t.c}"><span class="chk">${sel.has(k)?'✓':''}</span>${t.isNew?'<span class="newb">חדש!</span>':''}<div class="top"><span class="nm">${t.e} ${t.n}</span></div>
+  return `<button class="tcard pickable ${sel.has(k)?'sel':''}" data-t="${k}" style="--c:${t.c}"><span class="chk">${sel.has(k)?'✓':''}</span>${t.isNew?'<span class="newb">חדש!</span>':t.upd?'<span class="newb">עודכן!</span>':''}<div class="top"><span class="nm">${t.e} ${t.n}</span></div>
   <div class="tsub">${t.sub||''}</div>
   <div class="bar"><i style="width:${Math.round(acc*100)}%"></i></div>
   <div class="meta"><span>${s.acc==null?'עוד לא תורגל':Math.round(acc*100)+'% הצלחה'}</span><span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span></div></button>`;
