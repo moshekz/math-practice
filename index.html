@@ -277,7 +277,7 @@ const GROUPS=[
  {place:'בסל',who:'פירות',g1:'תפוחים',g2:'תפוזים'},
  {place:'בחניון',who:'כלי רכב',g1:'מכוניות',g2:'אופנועים'},
  {place:'בכיתה',who:'תלמידים',g1:'בנות',g2:'בנים'},
- {place:'בשקית',who:'סוכריות',g1:'אדומות',g2:'ירוקות'}
+ {place:'בחוג הציור',who:'ילדים',g1:'בנות',g2:'בנים'}
 ];
 const ITEMS=['משקפי שמש','אוזניות','תיק גב','נעלי ספורט','שעון חכם','מעיל','כדור כדורסל','רמקול'];
 const STORES=['טרנד','סטייל','ספורט-פלוס','מגה-שופ'];
@@ -553,21 +553,64 @@ Object.assign(ERR,{
  pi_form:{l:'בצורת π כותבים רק את המקדם',t:'"ככפולה של π" לא מציבים 3.14: P = 2 · π · 3 = 6π, ובתיבה כותבים 6.'}
 });
 const NUMCTX=[
- {d:'מידות הטבעות שנמכרו בדוכן תכשיטים ביריד',vals:[5,6,7,8,9],vl:'מידת הטבעת',vq:'מהי מידת הטבעת',fl:'מספר הטבעות',who:'טבעות',pre:'במידה'},
- {d:'מידות הנעליים של הבנות בשכבה',vals:[36,37,38,39,40],vl:'מידת הנעל',vq:'מהי מידת הנעל',fl:'מספר הבנות',who:'בנות',pre:'עם מידה'},
- {d:'מספר החרוזים בכל צמיד שהכינה נועה לחברות שלה',vals:[10,12,14,16,18],vl:'מספר החרוזים',vq:'מהו מספר החרוזים',fl:'מספר הצמידים',who:'צמידים',pre:'עם מספר חרוזים'},
- {d:'הדירוג (בכוכבים) שנתנו לקוחות לקאפקייקס בקונדיטוריה',vals:[1,2,3,4,5],vl:'דירוג',vq:'מהו הדירוג',fl:'מספר הלקוחות',who:'לקוחות',pre:'שנתנו דירוג'},
- {d:'המשקל (בק"ג) של הגורים שנולדו בכלבייה החודש',vals:[2,3,4,5,6],vl:'משקל (ק"ג)',vq:'מהו המשקל',fl:'מספר הגורים',who:'גורים',pre:'במשקל'},
- {d:'מספר חיות המחמד בבית של כל תלמידה בכיתה',vals:[0,1,2,3,4],vl:'מספר חיות',vq:'מהו מספר החיות',fl:'מספר התלמידות',who:'תלמידות',pre:'עם מספר חיות'},
- {d:'מספר העוגיות שאפתה כל משתתפת בסדנת אפייה',vals:[8,10,12,14,16],vl:'מספר עוגיות',vq:'מהו מספר העוגיות',fl:'מספר המשתתפות',who:'משתתפות',pre:'שאפו'},
- {d:'הציונים במבחן בכיתה',vals:[5,6,7,8,9,10],vl:'הציון',vq:'מהו הציון',fl:'מספר התלמידים',who:'תלמידים',pre:'שקיבלו ציון'}
+ {vals:[5,6,7,8,9],vl:'מידת הטבעת',fl:'מספר הטבעות',who:'טבעות',
+  rec:'בדוכן תכשיטים ביריד רשמו את המידה של כל טבעת שנמכרה',sum:'כמה טבעות נמכרו מכל מידה',
+  one:v=>`כמה טבעות נמכרו במידה ${v}?`,cond:(t,up)=>`כמה טבעות נמכרו במידה ${up?t+' ומעלה':'קטנה מ-'+t}?`,
+  tot:'כמה טבעות נמכרו בסך הכול?',val:k=>`באיזו מידה נמכרו ${k} טבעות?`,mode:'מהי המידה השכיחה, וכמה טבעות נמכרו ממנה?',
+  rel:v=>`מהי השכיחות היחסית של המידה ${v}?`,which:t=>`לאיזו מידה יש שכיחות יחסית של ${t}?`,range:'מהו טווח המידות של הטבעות שנמכרו?'},
+ {vals:[36,37,38,39,40],vl:'מידת הנעל',fl:'מספר הבנות',who:'בנות',
+  rec:'בשכבה בדקו מה מידת הנעליים של כל אחת מהבנות',sum:'כמה בנות נועלות כל מידה',
+  one:v=>`כמה בנות נועלות נעליים במידה ${v}?`,cond:(t,up)=>`כמה בנות נועלות נעליים במידה ${up?t+' ומעלה':'קטנה מ-'+t}?`,
+  tot:'כמה בנות יש בשכבה?',val:k=>`איזו מידת נעליים נועלות ${k} בנות?`,mode:'מהי מידת הנעליים השכיחה, וכמה בנות נועלות אותה?',
+  rel:v=>`מהי השכיחות היחסית של מידה ${v}?`,which:t=>`לאיזו מידת נעליים יש שכיחות יחסית של ${t}?`,range:'מהו טווח מידות הנעליים?'},
+ {vals:[10,12,14,16,18],vl:'מספר החרוזים',fl:'מספר הצמידים',who:'צמידים',
+  rec:'נועה הכינה צמידי חרוזים לחברות שלה, וספרה כמה חרוזים יש בכל צמיד',sum:'בכמה צמידים יש כל מספר של חרוזים',
+  one:v=>`בכמה צמידים יש ${v} חרוזים?`,cond:(t,up)=>`בכמה צמידים יש ${up?t+' חרוזים או יותר':'פחות מ-'+t+' חרוזים'}?`,
+  tot:'כמה צמידים הכינה נועה בסך הכול?',val:k=>`כמה חרוזים יש בדיוק ב-${k} מהצמידים?`,mode:'מהו מספר החרוזים השכיח, ובכמה צמידים הוא מופיע?',
+  rel:v=>`מהי השכיחות היחסית של צמידים עם ${v} חרוזים?`,which:t=>`איזה מספר חרוזים מופיע בשכיחות יחסית של ${t}?`,range:'מהו טווח מספר החרוזים בצמידים?'},
+ {vals:[1,2,3,4,5],vl:'דירוג (כוכבים)',fl:'מספר הלקוחות',who:'לקוחות',
+  rec:'קונדיטוריה ביקשה מהלקוחות לדרג את הקאפקייקס שלה, מכוכב אחד ועד 5 כוכבים',sum:'כמה לקוחות נתנו כל דירוג',
+  one:v=>`כמה לקוחות נתנו דירוג של ${stars(v)}?`,cond:(t,up)=>`כמה לקוחות נתנו דירוג של ${up?stars(t)+' ומעלה':'פחות מ-'+stars(t)}?`,
+  tot:'כמה לקוחות דירגו את הקאפקייקס?',val:k=>`איזה דירוג נתנו ${k} לקוחות?`,mode:'מהו הדירוג השכיח, וכמה לקוחות נתנו אותו?',
+  rel:v=>`מהי השכיחות היחסית של הלקוחות שנתנו ${stars(v)}?`,which:t=>`לאיזה דירוג יש שכיחות יחסית של ${t}?`,range:'מהו טווח הדירוגים?'},
+ {vals:[2,3,4,5,6],vl:'משקל (ק"ג)',fl:'מספר הגורים',who:'גורים',
+  rec:'בכלבייה שקלו את כל הגורים שנולדו החודש',sum:'כמה גורים יש בכל משקל',
+  one:v=>`כמה גורים שוקלים ${v} ק"ג?`,cond:(t,up)=>`כמה גורים שוקלים ${up?t+' ק"ג או יותר':'פחות מ-'+t+' ק"ג'}?`,
+  tot:'כמה גורים נולדו בסך הכול?',val:k=>`כמה ק"ג שוקל כל אחד מ-${k} הגורים שיש להם אותו משקל?`,mode:'מהו המשקל השכיח, וכמה גורים שוקלים אותו?',
+  rel:v=>`מהי השכיחות היחסית של הגורים ששוקלים ${v} ק"ג?`,which:t=>`לאיזה משקל יש שכיחות יחסית של ${t}?`,range:'מהו טווח המשקלים של הגורים?'},
+ {vals:[0,1,2,3,4],vl:'מספר חיות המחמד',fl:'מספר התלמידות',who:'תלמידות',
+  rec:'כל תלמידה בכיתה סיפרה כמה חיות מחמד יש לה בבית',sum:'לכמה תלמידות יש כל מספר של חיות מחמד',
+  one:v=>v===0?'לכמה תלמידות אין אף חיית מחמד?':`לכמה תלמידות יש ${pets(v)}?`,cond:(t,up)=>up||t>1?`לכמה תלמידות יש ${petsCond(t,up)}?`:'לכמה תלמידות אין אף חיית מחמד?',
+  tot:'כמה תלמידות יש בכיתה?',val:k=>`כמה חיות מחמד יש לכל אחת מ-${k} התלמידות שיש להן אותו מספר?`,mode:'מהו מספר חיות המחמד השכיח, ולכמה תלמידות יש מספר כזה?',
+  rel:v=>v===0?'מהי השכיחות היחסית של התלמידות שאין להן חיות מחמד?':`מהי השכיחות היחסית של התלמידות שיש להן ${pets(v)}?`,which:t=>`לאיזה מספר חיות מחמד יש שכיחות יחסית של ${t}?`,range:'מהו טווח מספר חיות המחמד?'},
+ {vals:[8,10,12,14,16],vl:'מספר העוגיות',fl:'מספר המשתתפות',who:'משתתפות',
+  rec:'בסדנת אפייה ספרו כמה עוגיות אפתה כל משתתפת',sum:'כמה משתתפות אפו כל מספר של עוגיות',
+  one:v=>`כמה משתתפות אפו ${v} עוגיות?`,cond:(t,up)=>`כמה משתתפות אפו ${up?t+' עוגיות או יותר':'פחות מ-'+t+' עוגיות'}?`,
+  tot:'כמה משתתפות היו בסדנה?',val:k=>`כמה עוגיות אפתה כל אחת מ-${k} המשתתפות שאפו אותו מספר?`,mode:'מהו מספר העוגיות השכיח, וכמה משתתפות אפו מספר כזה?',
+  rel:v=>`מהי השכיחות היחסית של המשתתפות שאפו ${v} עוגיות?`,which:t=>`לאיזה מספר עוגיות יש שכיחות יחסית של ${t}?`,range:'מהו טווח מספר העוגיות שנאפו?'},
+ {vals:[5,6,7,8,9,10],vl:'ציון',fl:'מספר התלמידים',who:'תלמידים',
+  rec:'בכיתה נערך מבחן במתמטיקה',sum:'כמה תלמידים קיבלו כל ציון',
+  one:v=>`כמה תלמידים קיבלו את הציון ${v}?`,cond:(t,up)=>`כמה תלמידים קיבלו ציון ${up?t+' ומעלה':'נמוך מ-'+t}?`,
+  tot:'כמה תלמידים נבחנו בסך הכול?',val:k=>`איזה ציון קיבלו ${k} תלמידים?`,mode:'מהו הציון השכיח, וכמה תלמידים קיבלו אותו?',
+  rel:v=>`מהי השכיחות היחסית של הציון ${v}?`,which:t=>`לאיזה ציון יש שכיחות יחסית של ${t}?`,range:'מהו טווח הציונים?'}
 ];
 const CATCTX=[
- {d:'סקר: מה החיה האהובה על תלמידות השכבה?',cats:['כלב','חתול','ארנב','אוגר','סוס'],who:'תלמידות',fl:'מספר התלמידות',ask:x=>`כמה תלמידות בחרו ב"${x}"?`},
- {d:'הטעמים של הקאפקייקס שנמכרו בדוכן ביום אחד',cats:['שוקולד','וניל','תות','לוטוס','רד ולווט'],who:'קאפקייקס',fl:'כמה נמכרו',ask:x=>`כמה קאפקייקס בטעם ${x} נמכרו?`},
- {d:'הצבעים של הלקים שנמכרו בחנות קוסמטיקה',cats:['ורוד','אדום','סגול','תכלת','שקוף'],who:'לקים',fl:'כמה נמכרו',ask:x=>`כמה לקים בצבע ${x} נמכרו?`},
- {d:'סקר: איזה תכשיט הכי אהוב על בנות הכיתה?',cats:['צמיד','עגילים','שרשרת','טבעת'],who:'בנות',fl:'מספר הבנות',ask:x=>`כמה בנות בחרו ב"${x}"?`}
+ {cats:['כלב','חתול','ארנב','אוגר','סוס'],who:'תלמידות',fl:'מספר התלמידות',hd:'החיה',
+  rec:'בסקר שנערך בשכבה, כל תלמידה בחרה את החיה שהיא הכי אוהבת',sum:'כמה תלמידות בחרו בכל חיה',tot:N=>`בסקר השתתפו ${N} תלמידות`,
+  mode:'איזו חיה היא השכיחה (האהובה ביותר), וכמה תלמידות בחרו בה?',ask:x=>`כמה תלמידות בחרו ב${x}?`,part:'את החלק של כל חיה מתוך כלל התשובות',least:'באיזו חיה בחרו הכי מעט תלמידות, גם כשההבדלים קטנים'},
+ {cats:['שוקולד','וניל','תות','לוטוס','רד ולווט'],who:'קאפקייקס',fl:'כמה נמכרו',hd:'הטעם',
+  rec:'דוכן קאפקייקס רשם את הטעם של כל קאפקייק שנמכר ביום אחד',sum:'כמה קאפקייקס נמכרו מכל טעם',tot:N=>`באותו יום נמכרו ${N} קאפקייקס`,
+  mode:'מהו הטעם השכיח, וכמה קאפקייקס נמכרו ממנו?',ask:x=>`כמה קאפקייקס בטעם ${x} נמכרו?`,part:'את החלק של כל טעם מתוך כל המכירות',least:'מאיזה טעם נמכרו הכי מעט קאפקייקס, גם כשההבדלים קטנים'},
+ {cats:['ורוד','אדום','סגול','תכלת','שקוף'],who:'לקים',fl:'כמה נמכרו',hd:'הצבע',
+  rec:'חנות קוסמטיקה רשמה את הצבע של כל לק שנמכר במשך שבוע',sum:'כמה לקים נמכרו מכל צבע',tot:N=>`באותו שבוע נמכרו ${N} לקים`,
+  mode:'מהו הצבע השכיח, וכמה לקים נמכרו ממנו?',ask:x=>`כמה לקים בצבע ${x} נמכרו?`,part:'את החלק של כל צבע מתוך כל המכירות',least:'מאיזה צבע נמכרו הכי מעט לקים, גם כשההבדלים קטנים'},
+ {cats:['צמיד','עגילים','שרשרת','טבעת'],who:'בנות',fl:'מספר הבנות',hd:'התכשיט',
+  rec:'בסקר בכיתה, כל בת בחרה את התכשיט שהיא הכי אוהבת',sum:'כמה בנות בחרו בכל תכשיט',tot:N=>`בסקר השתתפו ${N} בנות`,
+  mode:'איזה תכשיט הוא השכיח, וכמה בנות בחרו בו?',ask:x=>`כמה בנות בחרו ב${x==='עגילים'?'עגילים':x}?`,part:'את החלק של כל תכשיט מתוך כלל התשובות',least:'באיזה תכשיט בחרו הכי מעט בנות, גם כשההבדלים קטנים'}
 ];
+const stars=v=>v===1?'כוכב אחד':v+' כוכבים';
+const pets=v=>v===0?'אף חיית מחמד':v===1?'חיית מחמד אחת':v+' חיות מחמד';
+const petsCond=(t,up)=>up?(t===1?'לפחות חיית מחמד אחת':t+' חיות מחמד או יותר'):(t===1?'אף חיית מחמד':'פחות מ-'+t+' חיות מחמד');
 const PIECOL=['#ff4f8b','#7c5cff','#0fa894','#ff8a00','#3b82f6'];
 function makeFreqs(k,N,minF=1){
  let f,g=0;
@@ -602,8 +645,8 @@ function genS1(){ // count from raw list
  const c=pick(NUMCTX.filter(x=>x.vals.length===5)),k=R(4,5),vals=c.vals.slice(0,k),N=R(13,18),f=makeFreqs(k,N);
  const list=shuffle(vals.flatMap((v,i)=>Array(f[i]).fill(v)));const j=R(0,k-1),v=vals[j];
  return{
-  q:`${c.d}:<div class="rawlist" dir="ltr">${list.join(', ')}</div><b>א) כמה פעמים מופיע הערך ${v}? &nbsp; ב) כמה נתונים יש בסך הכול?</b>`,
-  fields:[{k:'x',kind:'num',label:`א) השכיחות של ${v}`},{k:'n',kind:'num',label:'ב) מספר הנתונים'}],
+  q:`${c.rec}. אלה הנתונים שנאספו:<div class="rawlist" dir="ltr">${list.join(', ')}</div><b>א) ${c.one(v)} &nbsp; ב) ${c.tot}</b>`,
+  fields:[{k:'x',kind:'num',label:'א) השכיחות'},{k:'n',kind:'num',label:'ב) מספר הנתונים'}],
   check:vv=>combine([checkNum(vv.x,f[j],[[f[j]+1,'count_miss'],[f[j]-1,'count_miss'],[f[j]+2,'count_miss'],[v,'val_freq_swap']]),checkNum(vv.n,N,[[N+1,'count_miss'],[N-1,'count_miss'],[N+2,'count_miss'],[N-2,'count_miss'],[k,'count_columns'],[sumA(list),'sum_values']])]),
   ans:`${f[j]} פעמים · ${N} נתונים`,key:{x:f[j],n:N},
   sol:[`מרכזים בטבלת שכיחויות:${tableHtml(c.vl,c.fl,vals,f,j)}`,`השכיחות של ${v}: ${f[j]}`,`סך הכול: ${M(f.join(' + ')+' = '+N)} (בדיקה: זה מספר הנתונים ברשימה)`]
@@ -613,7 +656,7 @@ function genS2(){ // read table: total + value with given frequency
  let o;do{o=numCtx(14,40)}while(o.f.filter(x=>o.f.filter(y=>y===x).length===1).length===0);
  const {c,N,f}=o,uniq=f.map((x,i)=>i).filter(i=>f.filter(y=>y===f[i]).length===1),j=pick(uniq),k=f[j],v=c.vals[j];
  return{
-  q:`בטבלה מתוארות ${c.d}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>א) כמה ${c.who} יש בסך הכול? &nbsp; ב) ${c.vq} ששכיחותו ${k}?</b>`,
+  q:`${c.rec}. הטבלה מראה ${c.sum}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>א) ${c.tot} &nbsp; ב) ${c.val(k)}</b>`,
   fields:[{k:'n',kind:'num',label:'א) סך הכול'},{k:'v',kind:'num',label:`ב) ${c.vl.replace(/\s*\(.*\)/,'')}`}],
   check:vv=>combine([checkNum(vv.n,N,[[sumA(c.vals),'sum_values'],[c.vals.length,'count_columns']]),checkNum(vv.v,v,[[k,'val_freq_swap'],[f[c.vals.indexOf(k)],'val_freq_swap']])]),
   ans:`${N} · ${v}`,key:{n:N,v},
@@ -624,14 +667,14 @@ function genS3(){ // mode
  if(Math.random()<.35){
   const c=pick(CATCTX),k=c.cats.length,N=R(18,34),f=makeFreqs(k,N),mi=f.indexOf(Math.max(...f));
   const opts=c.cats.map((x,i)=>({h:x,e:i===mi?null:'mode_wrong'}));
-  return{q:`${c.d}${tableHtml('',c.fl,c.cats,f)}<b>מהו השכיח, ומהי השכיחות שלו?</b>`,
+  return{q:`${c.rec}. הטבלה מראה ${c.sum}.${tableHtml(c.hd,c.fl,c.cats,f)}<b>${c.mode}</b>`,
    fields:[{k:'c',kind:'choice',opts,label:'השכיח'},{k:'x',kind:'num',label:'השכיחות שלו'}],
    check:vv=>combine([checkChoice(vv.c,opts),checkNum(vv.x,f[mi],[[N,'rel_denominator']])]),
    ans:`${c.cats[mi]} (${f[mi]})`,key:{c:mi,x:f[mi]},
    sol:[`השכיח הוא הפריט עם השכיחות הגבוהה ביותר.`,`השכיחות הגבוהה ביותר: ${f[mi]}, ולכן השכיח הוא <b>${c.cats[mi]}</b>.`]};
  }
  const {c,N,f}=numCtx(14,40),mi=f.indexOf(Math.max(...f)),mv=c.vals[mi];
- return{q:`בטבלה מתוארות ${c.d}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>מהו השכיח, ומהי השכיחות שלו?</b>`,
+ return{q:`${c.rec}. הטבלה מראה ${c.sum}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>${c.mode}</b>`,
   fields:[{k:'m',kind:'num',label:'השכיח'},{k:'x',kind:'num',label:'השכיחות שלו'}],
   check:vv=>combine([(r=>r.e==='arithmetic'?{st:r.st,e:'mode_wrong'}:r)(checkNum(vv.m,mv,[[f[mi],'val_freq_swap'],[c.vals[c.vals.length-1],'mode_max']])),checkNum(vv.x,f[mi],[[mv,'val_freq_swap'],[N,'rel_denominator']])]),
   ans:`שכיח ${mv}, שכיחות ${f[mi]}`,key:{m:mv,x:f[mi]},
@@ -642,7 +685,7 @@ function genS4(){ // range
  if(Math.random()<.5){zi=Math.random()<.5?0:ff.length-1;const moved=ff[zi];ff[zi]=0;ff[zi===0?1:ff.length-2]+=moved}
  const nz=c.vals.filter((v,i)=>ff[i]>0),lo=nz[0],hi=nz[nz.length-1];
  const fnz=ff.filter(x=>x>0);
- return{q:`בטבלה מתוארות ${c.d}.${tableHtml(c.vl,c.fl,c.vals,ff)}<b>מהו טווח הנתונים? (מהערך הקטן ביותר עד הגדול ביותר)</b>`,
+ return{q:`${c.rec}. הטבלה מראה ${c.sum}.${tableHtml(c.vl,c.fl,c.vals,ff)}<b>${c.range}</b> <span class="hint">(מהערך הקטן ביותר שמופיע ועד הגדול ביותר)</span>`,
   fields:[{k:'a',kind:'num',label:'מ- (הקטן)'},{k:'b',kind:'num',label:'עד (הגדול)'}],
   check:vv=>combine([checkNum(vv.a,lo,[[c.vals[0],'range_zero'],[Math.min(...fnz),'val_freq_swap']]),checkNum(vv.b,hi,[[c.vals[c.vals.length-1],'range_zero'],[Math.max(...fnz),'val_freq_swap']])]),
   ans:`${lo} – ${hi}`,key:{a:lo,b:hi},
@@ -650,7 +693,7 @@ function genS4(){ // range
 }
 function genS5(){ // relative frequency: fraction, decimal, percent
  const {c,N,f}=numCtx(0,0,[20,25,40,50]);const j=R(0,c.vals.length-1),v=c.vals[j],fr=f[j],dec=fr/N,pc=Math.round(fr/N*10000)/100,g=gcd(fr,N);
- return{q:`בטבלה מתוארות ${c.d}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>מהי השכיחות היחסית של ${v}? רשמי אותה כשבר פשוט, כשבר עשרוני וכאחוזים.</b>`,
+ return{q:`${c.rec}. הטבלה מראה ${c.sum}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>${c.rel(v)}</b> רשמי את התשובה בשלוש דרכים: כשבר פשוט, כשבר עשרוני וכאחוזים.`,
   fields:[{k:'r',kind:'frac'},{k:'d',kind:'num',label:'שבר עשרוני'},{k:'p',kind:'num',label:'אחוזים (%)'}],
   check:vv=>combine([checkFrac(vv.r_a,vv.r_b,fr,N,[[v,N,'rel_used_value'],[fr,c.vals.length,'rel_denominator'],[fr,N-fr,'rel_denominator']]),
    checkNum(vv.d,dec,[[v/N,'rel_used_value'],[pc,'pct_convert'],[fr/100,'pct_convert']]),
@@ -663,7 +706,7 @@ function genS6(){ // counting with a condition + percent
  const idx=c.vals.map((v,i)=>i).filter(i=>up?i>=ti:i<ti),cnt=sumA(idx.map(i=>f[i])),pc=Math.round(cnt/N*10000)/100;
  const alt=sumA(c.vals.map((v,i)=>i).filter(i=>up?i>ti:i<=ti).map(i=>f[i]));
  const ph=up?`${t} ומעלה`:`נמוך מ-${t}`;
- return{q:`בטבלה מתוארות ${c.d}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>א) כמה ${c.who} ${c.pre} ${ph}? &nbsp; ב) איזה אחוז הם מכלל ה${c.who}?</b>`,
+ return{q:`${c.rec}. הטבלה מראה ${c.sum}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>א) ${c.cond(t,up)} &nbsp; ב) איזה אחוז הם מכלל ה${c.who}?</b>`,
   fields:[{k:'x',kind:'num',label:'א) כמה'},{k:'p',kind:'num',label:'ב) אחוזים (%)'}],
   check:vv=>combine([checkNum(vv.x,cnt,[[alt,'boundary'],[sumA(idx.map(i=>c.vals[i])),'sum_values']]),checkNum(vv.p,pc,[[cnt/N,'pct_convert'],[alt/N*100,'boundary']])]),
   ans:`${cnt} · ${pc}%`,key:{x:cnt,p:pc},
@@ -672,7 +715,7 @@ function genS6(){ // counting with a condition + percent
 function genS7(){ // bar chart reading
  const {c,N,f}=numCtx(14,40);const j=R(0,c.vals.length-1),v=c.vals[j];
  const nb=[f[j-1],f[j+1]].filter(x=>x!=null&&x!==f[j]);
- return{q:`בדיאגרמת העמודות מתוארות ${c.d}.<b> א) כמה ${c.who} ${c.pre} ${v}? &nbsp; ב) כמה ${c.who} יש בסך הכול?</b>`,
+ return{q:`${c.rec}. דיאגרמת העמודות מראה ${c.sum}.<br><b>א) ${c.one(v)} &nbsp; ב) ${c.tot}</b>`,
   svg:barSvg(c.vals,f,c.vl.replace(/\s*\(.*\)/,''),c.fl),
   fields:[{k:'x',kind:'num',label:'א) כמה'},{k:'n',kind:'num',label:'ב) סך הכול'}],
   check:vv=>combine([checkNum(vv.x,f[j],[...nb.map(x=>[x,'bar_read']),[f[j]+1,'bar_read'],[f[j]-1,'bar_read'],[v,'val_freq_swap']]),checkNum(vv.n,N,[[sumA(c.vals),'sum_values'],[c.vals.length,'count_columns']])]),
@@ -683,7 +726,7 @@ function genS8(){ // pie chart
  const c=pick(CATCTX),k=c.cats.length;
  if(Math.random()<.5){ // angle of a sector from a table
   const N=pick([20,24,30,36,40,60]),f=makeFreqs(k,N),j=R(0,k-1),ang=f[j]/N*360,pc=Math.round(f[j]/N*10000)/100;
-  return{q:`${c.d}${tableHtml('',c.fl,c.cats,f)}<b>רוצים לבנות דיאגרמת עוגה. מה גודל הזווית (במעלות) של הגזרה "${c.cats[j]}"?</b>`,
+  return{q:`${c.rec}. הטבלה מראה ${c.sum}.${tableHtml(c.hd,c.fl,c.cats,f)}<b>רוצים להציג את התוצאות בדיאגרמת עוגה. מה גודל הזווית (במעלות) של הגזרה "${c.cats[j]}"?</b>`,
    fields:[{k:'a',kind:'num',label:'זווית (°)'}],
    check:vv=>checkNum(vv.a,ang,[[pc,'pie_angle'],[f[j],'pie_angle'],[f[j]/N,'pie_angle'],[f[j]*36,'pie_angle']]),
    ans:`${ang}°`,key:{a:ang},
@@ -691,7 +734,7 @@ function genS8(){ // pie chart
  }
  const N=pick([20,40,60,80,200]),f=makeFreqs(k,20).map(x=>x*N/20);
  const j=R(0,k-1),p=f[j]*100/N;
- return{q:`${c.d.replace(/[:?]$/,'')}. סך הכול: ${N} ${c.who}. התוצאות מוצגות בדיאגרמת העוגה.<br><b>${c.ask(c.cats[j])}</b>`,
+ return{q:`${c.rec}. ${c.tot(N)}, והתוצאות מוצגות בדיאגרמת העוגה.<br><b>${c.ask(c.cats[j])}</b>`,
   svg:pieSvg(c.cats,f.map(x=>x/N)),
   fields:[{k:'x',kind:'num',label:'כמה'}],
   check:vv=>checkNum(vv.x,f[j],[[p,'pct_convert'],[p/100,'pct_convert'],[N/p,'pct_convert']]),
@@ -700,14 +743,14 @@ function genS8(){ // pie chart
 }
 /* ---- circle ---- */
 const CIRC=[
- {o:'עוגת יום הולדת עגולה',P:'כמה סרט קישוט (בס"מ) צריך כדי להקיף את העוגה פעם אחת?',S:'מה שטח פני העוגה שצריך לכסות בקצפת (בסמ"ר)?',u:'ס"מ',u2:'סמ"ר',lo:8,hi:15},
- {o:'פיצה משפחתית עגולה',P:'מה אורך השוליים של הפיצה (ההיקף, בס"מ)?',S:'מה שטח הפיצה (בסמ"ר)?',u:'ס"מ',u2:'סמ"ר',lo:10,hi:20},
- {o:'עוגייה ענקית עגולה',P:'מה היקף העוגייה (בס"מ)?',S:'מה שטח העוגייה שצריך לקשט בציפוי (בסמ"ר)?',u:'ס"מ',u2:'סמ"ר',lo:5,hi:12},
- {o:'צמיד חישוק עגול',P:'מה אורך החוט (בס"מ) שצריך כדי ליצור את הצמיד?',S:'מה השטח שהצמיד מקיף (בסמ"ר)?',u:'ס"מ',u2:'סמ"ר',lo:3,hi:5},
- {o:'מראה עגולה בחדר',P:'כמה פס נצנצים (בס"מ) צריך כדי לעטר את שולי המראה?',S:'מה שטח המראה (בסמ"ר)?',u:'ס"מ',u2:'סמ"ר',lo:10,hi:30},
- {o:'מיטה עגולה לכלב',P:'כמה פס פרווה (בס"מ) צריך כדי לתפור מסביב למיטה?',S:'מה שטח המיטה (בסמ"ר)?',u:'ס"מ',u2:'סמ"ר',lo:20,hi:40},
- {o:'שטיח עגול לחדר',P:'כמה מטר פרנזים צריך כדי לתפור מסביב לשטיח?',S:'מה שטח השטיח (במ"ר)?',u:'מ\'',u2:'מ"ר',lo:1,hi:3},
- {o:'גלגל ריצה של אוגר',P:'כמה ס"מ רץ האוגר בסיבוב אחד שלם של הגלגל (ההיקף)?',S:'מה שטח הגלגל (בסמ"ר)?',u:'ס"מ',u2:'סמ"ר',lo:7,hi:12}
+ {s:'נועה אפתה עוגת יום הולדת עגולה',g:'f',P:'כמה סרט קישוט צריך כדי להקיף את העוגה פעם אחת?',S:'מה השטח של פני העוגה שצריך לכסות בקצפת?',u:'ס"מ',u2:'סמ"ר',lo:8,hi:15},
+ {s:'במסעדה הזמינו פיצה משפחתית עגולה',g:'f',P:'מה אורך השוליים של הפיצה (ההיקף)?',S:'מה השטח של הפיצה?',u:'ס"מ',u2:'סמ"ר',lo:10,hi:20},
+ {s:'בסדנת האפייה הכינו עוגייה ענקית ועגולה',g:'f',P:'מה ההיקף של העוגייה?',S:'מה השטח של העוגייה שצריך לקשט בציפוי?',u:'ס"מ',u2:'סמ"ר',lo:5,hi:12},
+ {s:'מאיה מכינה צמיד חישוק עגול',g:'m',P:'כמה חוט היא צריכה כדי ליצור את הצמיד (ההיקף)?',S:'מה השטח שהצמיד מקיף?',u:'ס"מ',u2:'סמ"ר',lo:3,hi:5},
+ {s:'בחדר של שירה תלויה מראה עגולה',g:'f',P:'כמה פס נצנצים צריך כדי לעטר את כל השוליים של המראה?',S:'מה השטח של המראה?',u:'ס"מ',u2:'סמ"ר',lo:10,hi:30},
+ {s:'יעל קנתה לכלב שלה מיטה עגולה',g:'f',P:'כמה פס פרווה צריך כדי לתפור מסביב למיטה?',S:'מה השטח של המיטה?',u:'ס"מ',u2:'סמ"ר',lo:20,hi:40},
+ {s:'בחדר של תמר מונח שטיח עגול',g:'m',P:'כמה פרנזים צריך כדי לתפור מסביב לשטיח?',S:'מה השטח של השטיח?',u:'מטר',u2:'מ"ר',lo:1,hi:3},
+ {s:'לאוגר של רוני יש גלגל ריצה עגול',g:'m',P:'כמה ס"מ רץ האוגר בכל סיבוב שלם של הגלגל (ההיקף)?',S:'מה השטח של הגלגל?',u:'ס"מ',u2:'סמ"ר',lo:7,hi:12}
 ];
 const c314=x=>Math.round(x*100)/100;
 function checkPi(raw,c,traps){const s=String(raw||'').trim();if(!s)return{st:'blank',e:'blank'};const v=parseNum(s);if(isNaN(v))return{st:'wrong',e:'arithmetic'};
@@ -716,7 +759,7 @@ function checkPi(raw,c,traps){const s=String(raw||'').trim();if(!s)return{st:'bl
 function genC1(){ // perimeter: π form + numeric
  const o=pick(CIRC),Rr=R(o.lo,o.hi),useD=Math.random()<.4,d=2*Rr;
  const P=c314(2*3.14*Rr);
- return{q:`${o.o}: ${useD?`הקוטר הוא ${d} ${o.u}`:`הרדיוס הוא ${Rr} ${o.u}`}.<br><b>${o.P}</b> <span class="hint">רשמי ככפולה של π ובערך מספרי (π ≈ 3.14).</span>`,
+ return{q:`${o.s}. ${useD?'הקוטר':'הרדיוס'} ${o.g==='f'?'שלה':'שלו'} ${useD?d:Rr} ${o.u}.<br><b>${o.P}</b> <span class="hint">רשמי את התשובה ככפולה של π וגם כמספר (π ≈ 3.14).</span>`,
   fields:[{k:'k',kind:'num',label:'P =  ___ π',sfx:'π'},{k:'x',kind:'num',label:`P במספרים (${o.u})`}],
   check:v=>combine([checkPi(v.k,2*Rr,[[Rr,'circ_forgot2'],[Rr*Rr,'circ_formula_swap'],[P,'pi_form'],[2*d,'circ_diameter']]),
    checkPi(v.x,P,[[c314(3.14*Rr),'circ_forgot2'],[c314(3.14*Rr*Rr),'circ_formula_swap'],[c314(2*3.14*d),'circ_diameter'],[c314(3.14*d*d),'circ_diameter']])]),
@@ -725,7 +768,7 @@ function genC1(){ // perimeter: π form + numeric
 }
 function genC2(){ // area
  const o=pick(CIRC),Rr=R(o.lo,o.hi),useD=Math.random()<.4,d=2*Rr,S=c314(3.14*Rr*Rr);
- return{q:`${o.o}: ${useD?`הקוטר הוא ${d} ${o.u}`:`הרדיוס הוא ${Rr} ${o.u}`}.<br><b>${o.S}</b> <span class="hint">רשמי ככפולה של π ובערך מספרי (π ≈ 3.14).</span>`,
+ return{q:`${o.s}. ${useD?'הקוטר':'הרדיוס'} ${o.g==='f'?'שלה':'שלו'} ${useD?d:Rr} ${o.u}.<br><b>${o.S}</b> <span class="hint">רשמי את התשובה ככפולה של π וגם כמספר (π ≈ 3.14).</span>`,
   fields:[{k:'k',kind:'num',label:'S =  ___ π',sfx:'π'},{k:'x',kind:'num',label:`S במספרים (${o.u2})`}],
   check:v=>combine([checkPi(v.k,Rr*Rr,[[2*Rr,'sq_doubled'],[S,'pi_form'],[d*d,'circ_diameter'],[Rr,'sq_doubled']]),
    checkPi(v.x,S,[[c314(3.14*2*Rr),'sq_doubled'],[c314((3.14*Rr)**2),'circ_square_pi'],[c314(3.14*d*d),'circ_diameter'],[c314(3.14*Rr),'sq_doubled']])]),
@@ -734,20 +777,20 @@ function genC2(){ // area
 }
 function genC3(){ // from perimeter back to radius & diameter
  const o=pick(CIRC.filter(x=>x.u==='ס"מ')),Rr=R(o.lo,o.hi),d=2*Rr,piForm=Math.random()<.4,P=c314(6.28*Rr);
- return{q:`${o.o}: ההיקף הוא ${piForm?M(d+'π')+' '+o.u:P+' '+o.u+' (π ≈ 3.14)'}.<br><b>מה הרדיוס, ומה הקוטר?</b>`,
+ return{q:`${o.s}. ההיקף ${o.g==='f'?'שלה':'שלו'} הוא ${piForm?M(d+'π')+' '+o.u:P+' '+o.u+' (לפי π ≈ 3.14)'}.<br><b>מה הרדיוס, ומה הקוטר?</b>`,
   fields:[{k:'r',kind:'num',label:`רדיוס R (${o.u})`},{k:'d',kind:'num',label:`קוטר d (${o.u})`}],
   check:v=>combine([checkPi(v.r,Rr,[[d,'circ_diameter'],[c314(P/2),'circ_forgot_pi'],[Math.sqrt(P/3.14),'circ_formula_swap'],[P/2,'circ_forgot_pi']]),checkPi(v.d,d,[[Rr,'circ_diameter'],[4*Rr,'circ_diameter']])]),
   ans:`R = ${Rr}, d = ${d}`,key:{r:Rr,d},
   sol:[piForm?`${M('2 · π · R = '+d+'π')} ⟸ ${M('2R = '+d)}`:`${M('2 · 3.14 · R = '+P)} ⟸ ${M('6.28 · R = '+P)}`,`${M('R = '+(piForm?d+' ÷ 2':P+' ÷ 6.28')+' = '+Rr)}`,`הקוטר כפול מהרדיוס: ${M('d = 2 · '+Rr+' = '+d)}`]};
 }
 function genC4(){ // compare: which pizza is bigger / how many times area
- const o=pick([{a:'פיצה אישית',b:'פיצה משפחתית'},{a:'עוגייה קטנה',b:'עוגייה ענקית'},{a:'עוגה קטנה',b:'עוגה גדולה'}]);
+ const o=pick([{a:'לפיצה אישית',b:'לפיצה משפחתית',bd:'הפיצה המשפחתית',lesson:'פיצה משפחתית אחת שווה'},{a:'לעוגייה רגילה',b:'לעוגייה ענקית',bd:'העוגייה הענקית',lesson:'עוגייה ענקית אחת שווה'},{a:'לעוגה קטנה',b:'לעוגה גדולה',bd:'העוגה הגדולה',lesson:'עוגה גדולה אחת שווה'}]);
  const r1=R(3,8),m=pick([2,3]),r2=r1*m;
- return{q:`ל${o.a} רדיוס של ${r1} ס"מ, ול${o.b} רדיוס של ${r2} ס"מ (פי ${m}).<br><b>א) פי כמה גדול ההיקף של ה${o.b.split(' ')[0]} הגדולה? &nbsp; ב) פי כמה גדול השטח שלה?</b>`,
+ return{q:`${o.a} יש רדיוס של ${r1} ס"מ, ו${o.b} יש רדיוס של ${r2} ס"מ, כלומר גדול פי ${m}.<br><b>א) פי כמה גדול ההיקף של ${o.bd}? &nbsp; ב) פי כמה גדול השטח שלה?</b>`,
   fields:[{k:'p',kind:'num',label:'א) ההיקף גדול פי'},{k:'s',kind:'num',label:'ב) השטח גדול פי'}],
   check:v=>combine([checkPi(v.p,m,[[m*m,'circ_formula_swap'],[2*m,'circ_forgot2']]),checkPi(v.s,m*m,[[m,'sq_doubled'],[2*m,'sq_doubled']])]),
   ans:`היקף פי ${m}, שטח פי ${m*m}`,key:{p:m,s:m*m},
-  sol:[`היקפים: ${M('2π·'+r1+' = '+2*r1+'π')} ו-${M('2π·'+r2+' = '+2*r2+'π')} ⟸ פי ${m}`,`שטחים: ${M('π·'+r1+'² = '+r1*r1+'π')} ו-${M('π·'+r2+'² = '+r2*r2+'π')} ⟸ פי ${M(r2*r2+' ÷ '+r1*r1+' = '+m*m)}`,`כשהרדיוס גדל פי ${m}, השטח גדל פי ${m}² = ${m*m}. לכן הפיצה הגדולה שווה ${m*m} קטנות!`]};
+  sol:[`היקפים: ${M('2π·'+r1+' = '+2*r1+'π')} ו-${M('2π·'+r2+' = '+2*r2+'π')} ⟸ פי ${m}`,`שטחים: ${M('π·'+r1+'² = '+r1*r1+'π')} ו-${M('π·'+r2+'² = '+r2*r2+'π')} ⟸ פי ${M(r2*r2+' ÷ '+r1*r1+' = '+m*m)}`,`כשהרדיוס גדל פי ${m}, השטח גדל פי ${m}² = ${m*m}. לכן ${o.lesson} ל-${m*m} קטנות!`]};
 }
 function checkFrac(ra,rb,num,den,traps=[]){
  if(!String(ra||'').trim()&&!String(rb||'').trim())return{st:'blank',e:'blank'};
@@ -778,10 +821,22 @@ Object.assign(ERR,{
 });
 /* ---- statistics: changing all the data ---- */
 const TRCTX=[
- {d:'המחירים של צמידים בדוכן תכשיטים',vals:[20,25,30,40,60],vl:'מחיר (₪)',fl:'מספר הצמידים',who:'צמידים',what:'המחיר של כל צמיד',it:'המחיר'},
- {d:'השכר לשעה של בייביסיטריות בשכונה',vals:[35,40,45,50,60],vl:'שכר לשעה (₪)',fl:'מספר הבייביסיטריות',who:'בייביסיטריות',what:'השכר לשעה של כל בייביסיטר',it:'השכר'},
- {d:'המחירים של עוגות בקונדיטוריה',vals:[40,60,80,100,120],vl:'מחיר (₪)',fl:'מספר העוגות',who:'עוגות',what:'המחיר של כל עוגה',it:'המחיר'},
- {d:'המחיר לטיול עם כלב אצל הדוג-ווקריות בעיר',vals:[30,40,50,60,80],vl:'מחיר (₪)',fl:'מספר הדוג-ווקריות',who:'דוג-ווקריות',what:'המחיר של כל טיול',it:'המחיר'}
+ {vals:[20,25,30,40,60],vl:'מחיר (₪)',fl:'מספר הצמידים',who:'צמידים',
+  rec:'בדוכן תכשיטים מוכרים צמידים במחירים שונים. הטבלה מראה כמה צמידים יש בכל מחיר',
+  ev:{add:a=>`לקראת החג העלה המוכר את המחיר של כל צמיד ב-${a} ₪.`,sub:a=>`בסוף היום הוריד המוכר את המחיר של כל צמיד ב-${a} ₪.`,up:p=>`לקראת החג העלה המוכר את המחיר של כל צמיד ב-${p}%.`,down:p=>`במבצע סוף העונה הוריד המוכר את המחיר של כל צמיד ב-${p}%.`},
+  rangeW:'טווח המחירים',modeW:'המחיר השכיח',ext:['המחיר הנמוך ביותר','המחיר הגבוה ביותר'],it:'מחיר'},
+ {vals:[35,40,45,50,60],vl:'שכר לשעה (₪)',fl:'מספר הבייביסיטריות',who:'בייביסיטריות',
+  rec:'בשכונה עובדות בייביסיטריות שגובות שכר שונה לשעה. הטבלה מראה כמה בייביסיטריות גובות כל שכר',
+  ev:{add:a=>`בתחילת השנה העלתה כל בייביסיטר את השכר שלה ב-${a} ₪ לשעה.`,sub:a=>`בחופש הגדול הורידה כל בייביסיטר את השכר שלה ב-${a} ₪ לשעה.`,up:p=>`בתחילת השנה העלתה כל בייביסיטר את השכר שלה ב-${p}%.`,down:p=>`בחופש הגדול הורידה כל בייביסיטר את השכר שלה ב-${p}%.`},
+  rangeW:'טווח השכר',modeW:'השכר השכיח',ext:['השכר הנמוך ביותר','השכר הגבוה ביותר'],it:'שכר'},
+ {vals:[40,60,80,100,120],vl:'מחיר (₪)',fl:'מספר העוגות',who:'עוגות',
+  rec:'בקונדיטוריה מוכרים עוגות במחירים שונים. הטבלה מראה כמה עוגות יש בכל מחיר',
+  ev:{add:a=>`לקראת החגים העלתה הקונדיטוריה את המחיר של כל עוגה ב-${a} ₪.`,sub:a=>`בסוף השבוע הורידה הקונדיטוריה את המחיר של כל עוגה ב-${a} ₪.`,up:p=>`לקראת החגים העלתה הקונדיטוריה את המחיר של כל עוגה ב-${p}%.`,down:p=>`במבצע של סוף השבוע הורידה הקונדיטוריה את המחיר של כל עוגה ב-${p}%.`},
+  rangeW:'טווח המחירים',modeW:'המחיר השכיח',ext:['המחיר הנמוך ביותר','המחיר הגבוה ביותר'],it:'מחיר'},
+ {vals:[30,40,50,60,80],vl:'מחיר לטיול (₪)',fl:'מספר הדוג-ווקריות',who:'דוג-ווקריות',
+  rec:'בעיר עובדות כמה דוג-ווקריות, וכל אחת גובה מחיר משלה לטיול עם כלב. הטבלה מראה כמה דוג-ווקריות גובות כל מחיר',
+  ev:{add:a=>`בחורף העלתה כל דוג-ווקרית את המחיר לטיול ב-${a} ₪.`,sub:a=>`בקיץ הורידה כל דוג-ווקרית את המחיר לטיול ב-${a} ₪.`,up:p=>`בחורף העלתה כל דוג-ווקרית את המחיר לטיול ב-${p}%.`,down:p=>`בקיץ הורידה כל דוג-ווקרית את המחיר לטיול ב-${p}%.`},
+  rangeW:'טווח המחירים',modeW:'המחיר השכיח',ext:['המחיר הנמוך ביותר','המחיר הגבוה ביותר'],it:'מחיר'}
 ];
 const r2=x=>Math.round(x*100)/100;
 function genS9(){
@@ -789,24 +844,32 @@ function genS9(){
  const kind=pick(['add','sub','up','down']),a=pick([5,10,15]),p=pick([10,20,50]);
  const fn=kind==='add'?v=>v+a:kind==='sub'?v=>v-a:kind==='up'?v=>r2(v*(1+p/100)):v=>r2(v*(1-p/100));
  const bad=kind==='add'?v=>v-a:kind==='sub'?v=>v+a:kind==='up'?v=>v+p:v=>v-p;
- const ev={add:`העלו את ${c.what} ב-${a} ₪`,sub:`הורידו את ${c.what} ב-${a} ₪`,up:`העלו את ${c.what} ב-${p}%`,down:`הורידו את ${c.what} ב-${p}%`}[kind];
+ const ev=(kind==='add'||kind==='sub')?c.ev[kind](a):c.ev[kind](p);
  const nv=c.vals.map(fn),mi=f.indexOf(Math.max(...f)),lo=nv[0],hi=nv[k-1],mode=nv[mi];
  const tj=pick([0,k-1]),opts=[{h:'לא השתנתה',e:null},{h:'השתנתה',e:'rel_change'}];
  const err=kind==='up'||kind==='down'?'pct_additive':'arithmetic';
- return{q:`בטבלה מתוארים ${c.d}.${tableHtml(c.vl,c.fl,c.vals,f)}יום אחד ${ev}.<br><b>א) מהו טווח הנתונים עכשיו? &nbsp; ב) מהו השכיח עכשיו? &nbsp; ג) האם השכיחות היחסית של ${c.it} ה${tj===0?'נמוך':'גבוה'} ביותר השתנתה?</b>`,
+ return{q:`${c.rec}.${tableHtml(c.vl,c.fl,c.vals,f)}${ev}<br><b>א) מהו ${c.rangeW} עכשיו? &nbsp; ב) מהו ${c.modeW} עכשיו? &nbsp; ג) האם השכיחות היחסית של ${c.ext[tj===0?0:1]} השתנתה?</b>`,
   fields:[{k:'a',kind:'num',label:'א) הטווח: מ-'},{k:'b',kind:'num',label:'עד'},{k:'m',kind:'num',label:'ב) השכיח'},{k:'c',kind:'choice',opts,label:'ג) השכיחות היחסית'}],
   check:v=>combine([checkNum(v.a,lo,[[c.vals[0],'no_change'],[bad(c.vals[0]),err],[f[0],'val_freq_swap']]),checkNum(v.b,hi,[[c.vals[k-1],'no_change'],[bad(c.vals[k-1]),err]]),
    checkNum(v.m,mode,[[c.vals[mi],'no_change'],[bad(c.vals[mi]),err],[f[mi],'val_freq_swap']]),checkChoice(v.c,opts)]),
   ans:`טווח ${M(lo+' – '+hi)} · שכיח ${mode} · לא השתנתה`,key:{a:lo,b:hi,m:mode,c:0},
   sol:[`משנים כל ערך בטבלה, והשכיחויות נשארות כמו שהיו:${tableHtml(c.vl,c.fl,nv,f)}`,kind==='up'||kind==='down'?`${kind==='up'?'עלייה':'ירידה'} של ${p}% היא כפל ב-${M(String(1+(kind==='up'?p:-p)/100))}. למשל ${M(c.vals[0]+' · '+(1+(kind==='up'?p:-p)/100)+' = '+lo)}`:`${kind==='add'?'מוסיפים':'מורידים'} ${a} לכל ערך.`,
-   `הטווח עכשיו: ${M(lo+' – '+hi)}. השכיח זז יחד עם הנתונים: ${M(c.vals[mi]+' → '+mode)}`,`מספר ה${c.who} בכל ${c.it==='השכר'?'שכר':'מחיר'} לא השתנה, ולכן השכיחות היחסית לא השתנתה.`]};
+   `הטווח עכשיו: ${M(lo+' – '+hi)}. השכיח זז יחד עם הנתונים: ${M(c.vals[mi]+' → '+mode)}`,`מספר ה${c.who} בכל ${c.it} לא השתנה, ולכן השכיחות היחסית לא השתנתה.`]};
 }
 /* ---- statistics: comparing two groups ---- */
 const GRPCTX=[
- {d:'ציוני מבחן בשתי כיתות',g:['כיתה ח׳1','כיתה ח׳2'],vl:'הציון',fl:'מספר התלמידים',vals:[7,8,9],who:'תלמידים',pre:'שקיבלו ציון'},
- {d:'דירוג (בכוכבים) של עוגות בשתי תחרויות אפייה',g:['תחרות א׳','תחרות ב׳'],vl:'דירוג',fl:'מספר העוגות',vals:[3,4,5],who:'עוגות',pre:'שקיבלו דירוג'},
- {d:'הגיל (בשנים) של הכלבים בשני מקלטים לבעלי חיים',g:['מקלט א׳','מקלט ב׳'],vl:'גיל',fl:'מספר הכלבים',vals:[1,2,3],who:'כלבים',pre:'בגיל'},
- {d:'מידות השמלות שנמכרו בשתי חנויות',g:['חנות א׳','חנות ב׳'],vl:'מידה',fl:'מספר השמלות',vals:[36,38,40],who:'שמלות',pre:'במידה'}
+ {g:['כיתה ח׳1','כיתה ח׳2'],vl:'הציון',fl:'מספר התלמידים',vals:[7,8,9],
+  rec:'שתי כיתות נבחנו באותו מבחן. הטבלאות מראות כמה תלמידים בכל כיתה קיבלו כל ציון',
+  pq:(g,v)=>`איזה אחוז מהתלמידים ב${g} קיבלו את הציון ${v}?`,rq:v=>`באיזו כיתה יש יותר תלמידים שקיבלו ${v}, יחסית למספר התלמידים בכיתה?`},
+ {g:['תחרות א׳','תחרות ב׳'],vl:'דירוג (כוכבים)',fl:'מספר העוגות',vals:[3,4,5],
+  rec:'בשתי תחרויות אפייה דירגו השופטים כל עוגה בין 3 ל-5 כוכבים. הטבלאות מראות כמה עוגות קיבלו כל דירוג',
+  pq:(g,v)=>`איזה אחוז מהעוגות ב${g} קיבלו ${v} כוכבים?`,rq:v=>`באיזו תחרות יש יותר עוגות עם ${v} כוכבים, יחסית למספר העוגות בתחרות?`},
+ {g:['מקלט א׳','מקלט ב׳'],vl:'גיל (שנים)',fl:'מספר הכלבים',vals:[1,2,3],
+  rec:'בשני מקלטים לבעלי חיים רשמו את הגיל של כל כלב. הטבלאות מראות כמה כלבים יש בכל גיל',
+  pq:(g,v)=>`איזה אחוז מהכלבים ב${g} הם ${v===1?'בני שנה':v===2?'בני שנתיים':'בני '+v}?`,rq:v=>`באיזה מקלט יש יותר כלבים ${v===1?'בני שנה':v===2?'בני שנתיים':'בני '+v}, יחסית למספר הכלבים במקלט?`},
+ {g:['חנות א׳','חנות ב׳'],vl:'מידה',fl:'מספר השמלות',vals:[36,38,40],
+  rec:'שתי חנויות בגדים רשמו את המידה של כל שמלה שמכרו. הטבלאות מראות כמה שמלות נמכרו בכל מידה',
+  pq:(g,v)=>`איזה אחוז מהשמלות שנמכרו ב${g} הן במידה ${v}?`,rq:v=>`באיזו חנות נמכרו יותר שמלות במידה ${v}, יחסית למספר השמלות שנמכרו בה?`}
 ];
 function genS10(){
  const c=pick(GRPCTX);let NA,NB,fa,fb,j;
@@ -817,7 +880,7 @@ function genS10(){
  const pa=fa*100/NA,pb=fb*100/NB,win=pa>pb?0:1;
  const opts=[{h:c.g[0],e:win===0?null:'abs_vs_rel'},{h:c.g[1],e:win===1?null:'abs_vs_rel'}];
  const tA=`<div class="gcap">${c.g[0]}</div>${tableHtml(c.vl,c.fl,c.vals,fA,j)}`,tB=`<div class="gcap">${c.g[1]}</div>${tableHtml(c.vl,c.fl,c.vals,fB,j)}`;
- return{q:`${c.d}:${tA}${tB}<b>א) איזה אחוז מה${c.who} ${c.pre} ${c.vals[j]} ב${c.g[0]}? &nbsp; ב) וב${c.g[1]}? &nbsp; ג) איפה יש יותר ${c.who} ${c.pre} ${c.vals[j]} <u>יחסית</u> לגודל הקבוצה?</b>`,
+ return{q:`${c.rec}.${tA}${tB}<b>א) ${c.pq(c.g[0],c.vals[j])} &nbsp; ב) ${c.pq(c.g[1],c.vals[j])} &nbsp; ג) ${c.rq(c.vals[j])}</b>`,
   fields:[{k:'a',kind:'num',label:`א) ${c.g[0]} (%)`},{k:'b',kind:'num',label:`ב) ${c.g[1]} (%)`},{k:'c',kind:'choice',opts,label:'ג) יחסית יותר'}],
   check:v=>combine([checkNum(v.a,pa,[[fa,'pct_convert'],[fa/NA,'pct_convert'],[c.vals[j]*100/NA,'rel_used_value']]),checkNum(v.b,pb,[[fb,'pct_convert'],[fb/NB,'pct_convert'],[c.vals[j]*100/NB,'rel_used_value']]),checkChoice(v.c,opts)]),
   ans:`${pa}% · ${pb}% · ${c.g[win]}`,key:{a:pa,b:pb,c:win},
@@ -829,7 +892,7 @@ function genS11(){
  const {c,N,f}=o,cand=f.map((x,i)=>i).filter(i=>f.filter(y=>y===f[i]).length===1),j=pick(cand),fr=f[j],g=gcd(fr,N);
  const form=pick(['pct','frac','dec']),txt=form==='pct'?M(r2(fr*100/N)+'%'):form==='frac'?M((fr/g)+'/'+(N/g)):M(String(r2(fr/N)));
  const asPct=c.vals.indexOf(r2(fr*100/N));
- return{q:`בטבלה מתוארות ${c.d}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>${c.vq} ששכיחותו היחסית היא ${txt}?</b>`,
+ return{q:`${c.rec}. הטבלה מראה ${c.sum}.${tableHtml(c.vl,c.fl,c.vals,f)}<b>${c.which(txt)}</b>`,
   fields:[{k:'v',kind:'num',label:c.vl.replace(/\s*\(.*\)/,'')}],
   check:v=>checkNum(v.v,c.vals[j],[[fr,'val_freq_swap'],[asPct>=0?c.vals[asPct]:null,'pct_convert']]),
   ans:String(c.vals[j]),key:{v:c.vals[j]},
@@ -838,15 +901,15 @@ function genS11(){
 /* ---- statistics: which chart fits ---- */
 function genS12(){
  const c=pick(CATCTX),k=c.cats.length,N=20*pick([1,2]),f=makeFreqs(k,N);
- const q=pick([{t:`איזה חלק מכל ה${c.who} שייך לכל קטגוריה (חלק מהשלם)`,a:1},{t:'כמה יש בדיוק בכל קטגוריה',a:0},{t:'באיזו קטגוריה יש הכי מעט, כשההבדלים קטנים',a:0},{t:'שכל הקטגוריות יחד הן 100%',a:1}]);
+ const q=pick([{t:c.part,a:1},{t:c.sum.replace('כמה','כמה בדיוק'),a:0},{t:c.least,a:0},{t:'שכל החלקים יחד הם 100%',a:1}]);
  const opts=[{h:'דיאגרמת עמודות',e:q.a===0?null:'chart_choice'},{h:'דיאגרמת עוגה',e:q.a===1?null:'chart_choice'}];
- return{q:`${c.d.replace(/[:?]$/,'')}. אותם נתונים מוצגים בשתי דיאגרמות.<div class="twofig">${barSvg(c.cats,f,'',c.fl)}${pieSvg(c.cats,f.map(x=>x/N))}</div><b>איזו דיאגרמה מראה בצורה הברורה ביותר ${q.t}?</b>`,
+ return{q:`${c.rec}. אותן תוצאות מוצגות בשתי דיאגרמות שונות.<div class="twofig">${barSvg(c.cats,f,'',c.fl)}${pieSvg(c.cats,f.map(x=>x/N))}</div><b>איזו דיאגרמה מראה בצורה הברורה ביותר ${q.t}?</b>`,
   fields:[{k:'c',kind:'choice',opts}],check:v=>checkChoice(v.c,opts),ans:opts[q.a].h,key:{c:q.a},
   sol:['דיאגרמת עוגה: כל הגזרות יחד הן העיגול השלם (100%), ולכן רואים בה איזה חלק מהשלם כל קטגוריה תופסת.','דיאגרמת עמודות: לפי הציר האנכי רואים כמה בדיוק יש בכל קטגוריה, וקל להשוות בין עמודות גם כשההבדלים קטנים.']};
 }
 /* ---- cylinder & cone ---- */
 function cylSvg(Rl,hl){
- const W=250,H=232,cx=115,rx=72,ry=18,T=36,B=186;
+ const W=300,H=232,cx=115,rx=72,ry=18,T=36,B=186;
  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" direction="ltr" font-family="Rubik">
  <path d="M${cx-rx},${T} L${cx-rx},${B} A${rx},${ry} 0 0 0 ${cx+rx},${B} L${cx+rx},${T}" fill="#e7f7ee" stroke="#16a34a" stroke-width="2.5"/>
  <path d="M${cx-rx},${B} A${rx},${ry} 0 0 1 ${cx+rx},${B}" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
@@ -857,41 +920,41 @@ function cylSvg(Rl,hl){
  <text x="${cx+rx+30}" y="${(T+B)/2+5}" font-size="15" font-weight="800" fill="#e11d48">${hl}</text></svg>`;
 }
 function coneSvg(Rl,hl,ll){
- const W=250,H=235,cx=115,rx=78,ry=19,A=22,B=195;
+ const W=300,H=240,cx=135,rx=78,ry=19,A=22,B=195;
  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" direction="ltr" font-family="Rubik">
  <path d="M${cx-rx},${B} L${cx},${A} L${cx+rx},${B} A${rx},${ry} 0 0 1 ${cx-rx},${B}" fill="#e7f7ee" stroke="#16a34a" stroke-width="2.5"/>
  <path d="M${cx-rx},${B} A${rx},${ry} 0 0 1 ${cx+rx},${B}" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
- ${hl?`<line x1="${cx}" y1="${A}" x2="${cx}" y2="${B}" stroke="#2b2350" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M${cx},${B-12} L${cx+12},${B-12} L${cx+12},${B}" fill="none" stroke="#2b2350" stroke-width="1.4"/><text x="${cx-8}" y="${(A+B)/2+10}" text-anchor="end" font-size="15" font-weight="800" fill="#e11d48">${hl}</text>`:''}
+ ${hl?`<line x1="${cx}" y1="${A}" x2="${cx}" y2="${B}" stroke="#2b2350" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M${cx},${B-12} L${cx+12},${B-12} L${cx+12},${B}" fill="none" stroke="#2b2350" stroke-width="1.4"/><text x="${cx+7}" y="${(A+B)/2+34}" font-size="15" font-weight="800" fill="#e11d48">${hl}</text>`:''}
  <line x1="${cx}" y1="${B}" x2="${cx+rx}" y2="${B}" stroke="#2b2350" stroke-width="2"/><circle cx="${cx}" cy="${B}" r="3.5" fill="#2b2350"/>
- <text x="${cx+rx/2+6}" y="${B+20}" text-anchor="middle" font-size="15" font-weight="800" fill="#e11d48">${Rl}</text>
- ${ll?`<text x="${cx+rx/2+16}" y="${(A+B)/2-4}" font-size="15" font-weight="800" fill="#e11d48">${ll}</text>`:''}</svg>`;
+ <text x="${cx+rx/2+6}" y="${B+36}" text-anchor="middle" font-size="15" font-weight="800" fill="#e11d48">${Rl}</text>
+ ${ll?`<text x="${cx+rx/2+22}" y="${(A+B)/2-12}" font-size="15" font-weight="800" fill="#e11d48">${ll}</text>`:''}</svg>`;
 }
 const CYL=[
- {o:'תבנית עוגה עגולה',V:'כמה בלילה (בסמ"ק) נכנסת בתבנית מלאה עד הסוף?',lo:8,hi:12,hl:5,hh:8},
- {o:'נר ריחני בצורת גליל',V:'כמה שעווה (בסמ"ק) יש בנר?',lo:3,hi:5,hl:6,hh:12},
- {o:'צנצנת עוגיות',V:'מה נפח הצנצנת (בסמ"ק)?',lo:5,hi:8,hl:12,hh:20},
- {o:'ספל שוקו חם',V:'כמה שוקו (בסמ"ק) נכנס בספל מלא?',lo:3,hi:5,hl:8,hh:11},
- {o:'קופסת שימורים של אוכל לחתולים',V:'מה נפח הקופסה (בסמ"ק)?',lo:3,hi:5,hl:4,hh:8},
- {o:'קופסה עגולה לכובעים',V:'מה נפח הקופסה (בסמ"ק)?',lo:12,hi:20,hl:15,hh:25}
+ {o:'תבנית עוגה עגולה',V:'כמה בלילה נכנסת בתבנית כשהיא מלאה עד הסוף?',lo:8,hi:12,hl:5,hh:8},
+ {o:'נר ריחני בצורת גליל',V:'כמה שעווה יש בנר?',lo:3,hi:5,hl:6,hh:12},
+ {o:'צנצנת עוגיות',V:'מה הנפח של הצנצנת?',lo:5,hi:8,hl:12,hh:20},
+ {o:'ספל שוקו חם',V:'כמה שוקו נכנס בספל מלא?',lo:3,hi:5,hl:8,hh:11},
+ {o:'קופסת שימורים של אוכל לחתולים',V:'מה הנפח של הקופסה?',lo:3,hi:5,hl:4,hh:8},
+ {o:'קופסת כובעים עגולה',V:'מה הנפח של הקופסה?',lo:12,hi:20,hl:15,hh:25}
 ];
 const CYLS=[
- {o:'קופסה עגולה לכובעים (עם מכסה)',M:'כמה נייר מעוטר (בסמ"ר) צריך כדי לעטוף רק את הדופן (המעטפת)?',F:'וכמה נייר צריך לעטוף את כל הקופסה, כולל המכסה והתחתית (שטח הפנים)?',lo:12,hi:20,hl:15,hh:25},
- {o:'צנצנת עוגיות סגורה',M:'מה השטח של התווית שמקיפה את כל הדופן (המעטפת, בסמ"ר)?',F:'מה שטח הפנים של כל הצנצנת הסגורה (בסמ"ר)?',lo:5,hi:8,hl:12,hh:20},
- {o:'פחית שתייה',M:'מה שטח הדופן של הפחית (המעטפת, בסמ"ר)?',F:'כמה פח (בסמ"ר) צריך כדי לייצר את כל הפחית, כולל המכסה והתחתית?',lo:3,hi:4,hl:10,hh:13},
- {o:'עוגת שכבות עגולה',M:'כמה סמ"ר של פונדנט צריך כדי לכסות רק את הדופן של העוגה?',F:'כמה פונדנט (בסמ"ר) צריך כדי לכסות את כל העוגה, כולל למעלה ולמטה?',lo:8,hi:12,hl:8,hh:12}
+ {o:'קופסת כובעים עגולה עם מכסה',M:'כמה נייר מעוטר צריך כדי לעטוף רק את הדופן של הקופסה (המעטפת)?',F:'כמה נייר צריך כדי לעטוף את כל הקופסה, כולל המכסה והתחתית (שטח הפנים)?',lo:12,hi:20,hl:15,hh:25},
+ {o:'צנצנת עוגיות סגורה',M:'מה השטח של התווית שמקיפה את כל הדופן של הצנצנת (המעטפת)?',F:'מה שטח הפנים של כל הצנצנת הסגורה?',lo:5,hi:8,hl:12,hh:20},
+ {o:'פחית שתייה',M:'מה השטח של הדופן של הפחית (המעטפת)?',F:'כמה פח צריך כדי לייצר את כל הפחית, כולל המכסה והתחתית?',lo:3,hi:4,hl:10,hh:13},
+ {o:'עוגת שכבות עגולה',M:'כמה פונדנט צריך כדי לכסות רק את הדופן של העוגה?',F:'כמה פונדנט צריך כדי לכסות את כל העוגה, כולל למעלה ולמטה?',lo:8,hi:12,hl:8,hh:12}
 ];
 const CONE=[
- {o:'גביע גלידה',V:'כמה גלידה (בסמ"ק) נכנסת בגביע עד השפה?',M:'מה שטח הוופל שממנו עשוי הגביע (המעטפת, בסמ"ר)?',F:null,u:'ס"מ'},
- {o:'כובע יום הולדת',V:'מה נפח הכובע (בסמ"ק)?',M:'כמה קרטון מנצנץ (בסמ"ר) צריך לכובע (המעטפת)?',F:null,u:'ס"מ'},
- {o:'שקית זילוף בצורת חרוט',V:'כמה קרם (בסמ"ק) נכנס בשקית?',M:'מה שטח הניילון של השקית (המעטפת, בסמ"ר)?',F:null,u:'ס"מ'},
- {o:'אוהל בצורת חרוט עם רצפה',V:'מה נפח האוהל (במ"ק)?',M:'כמה בד (במ"ר) צריך לדפנות האוהל (המעטפת)?',F:'וכמה בד צריך לכל האוהל, כולל הרצפה (שטח הפנים, במ"ר)?',u:'מ\''},
- {o:'כוס נייר בצורת חרוט עם מכסה',V:'כמה מים (בסמ"ק) נכנסים בכוס?',M:'מה שטח הנייר של דופן הכוס (המעטפת, בסמ"ר)?',F:'ומה שטח הפנים של הכוס עם המכסה העגול (בסמ"ר)?',u:'ס"מ'}
+ {o:'גביע גלידה',V:'כמה גלידה נכנסת בגביע עד השפה?',M:'מה השטח של הוופל שממנו עשוי הגביע (המעטפת)?',F:null,u:'ס"מ'},
+ {o:'כובע יום הולדת',V:'מה הנפח של הכובע?',M:'כמה קרטון מנצנץ צריך כדי להכין את הכובע (המעטפת)?',F:null,u:'ס"מ'},
+ {o:'שקית זילוף בצורת חרוט',V:'כמה קרם נכנס בשקית?',M:'מה השטח של הניילון שממנו עשויה השקית (המעטפת)?',F:null,u:'ס"מ'},
+ {o:'אוהל בצורת חרוט עם רצפה',V:'מה הנפח של האוהל?',M:'כמה בד צריך לדפנות של האוהל (המעטפת)?',F:'וכמה בד צריך לכל האוהל, כולל הרצפה (שטח הפנים)?',u:'מטר'},
+ {o:'כוס נייר בצורת חרוט עם מכסה',V:'כמה מים נכנסים בכוס?',M:'מה השטח של הנייר שממנו עשויה הדופן של הכוס (המעטפת)?',F:'ומה שטח הפנים של הכוס יחד עם המכסה העגול?',u:'ס"מ'}
 ];
 const CTRI=[[3,4,5],[4,3,5],[5,12,13],[6,8,10],[8,6,10],[9,12,15],[12,9,15],[8,15,17],[12,5,13],[7,24,25]];
 const piv=x=>Math.round(x*100)/100;
 function genB1(){ // cylinder volume
  const o=pick(CYL),Rr=R(o.lo,o.hi),h=R(o.hl,o.hh),useD=Math.random()<.3,d=2*Rr,k=Rr*Rr*h,V=piv(3.14*k);
- return{q:`${o.o}: ${useD?`הקוטר ${d} ס"מ`:`הרדיוס ${Rr} ס"מ`}, והגובה ${h} ס"מ.<br><b>${o.V}</b> <span class="hint">רשמי ככפולה של π ובערך מספרי (π ≈ 3.14).</span>`,
+ return{q:`ל${o.o} יש ${useD?'קוטר':'רדיוס'} של ${useD?d:Rr} ס"מ וגובה של ${h} ס"מ.<br><b>${o.V}</b> <span class="hint">רשמי את התשובה ככפולה של π וגם כמספר (π ≈ 3.14).</span>`,
   svg:cylSvg(useD?'d = '+d:'R = '+Rr,'h = '+h),
   fields:[{k:'k',kind:'num',label:'V =  ___ π',sfx:'π'},{k:'x',kind:'num',label:'V במספרים (סמ"ק)'}],
   check:v=>combine([checkPi(v.k,k,[[2*Rr*h,'solid_formula_swap'],[k/3,'cone_third_wrong'],[d*d*h,'circ_diameter'],[V,'pi_form'],[Rr*h*2,'sq_doubled']]),
@@ -901,7 +964,7 @@ function genB1(){ // cylinder volume
 }
 function genB2(){ // cylinder lateral + total surface
  const o=pick(CYLS),Rr=R(o.lo,o.hi),h=R(o.hl,o.hh),Mv=piv(6.28*Rr*h),Bs=piv(3.14*Rr*Rr),F=piv(Mv+2*Bs);
- return{q:`${o.o}: הרדיוס ${Rr} ס"מ והגובה ${h} ס"מ.<br><b>א) ${o.M} &nbsp; ב) ${o.F}</b> <span class="hint">(π ≈ 3.14)</span>`,
+ return{q:`ל${o.o} יש רדיוס של ${Rr} ס"מ וגובה של ${h} ס"מ.<br><b>א) ${o.M} &nbsp; ב) ${o.F}</b> <span class="hint">(π ≈ 3.14)</span>`,
   svg:cylSvg('R = '+Rr,'h = '+h),
   fields:[{k:'m',kind:'num',label:'א) M (סמ"ר)'},{k:'f',kind:'num',label:'ב) F (סמ"ר)'}],
   check:v=>combine([checkPi(v.m,Mv,[[piv(3.14*Rr*h),'circ_forgot2'],[piv(3.14*Rr*Rr*h),'solid_formula_swap'],[piv(6.28*Rr),'solid_formula_swap']]),
@@ -910,8 +973,8 @@ function genB2(){ // cylinder lateral + total surface
   sol:[`מעטפת: ${M('M = 2 · π · R · h = 2 · 3.14 · '+Rr+' · '+h+' = '+Mv)}`,`בסיס אחד: ${M('π · R² = 3.14 · '+Rr*Rr+' = '+Bs)}`,`שטח פנים = מעטפת + שני בסיסים: ${M('F = '+Mv+' + 2 · '+Bs+' = '+F)}`]};
 }
 function genB3(){ // cone volume
- const o=pick(CONE),[Rr,h,l]=pick(CTRI),k=Rr*Rr*h/3,V=piv(3.14*k),u=o.u,cu=u==='מ\''?'מ"ק':'סמ"ק';
- return{q:`${o.o}: רדיוס הבסיס ${Rr} ${u}, הגובה ${h} ${u}, ואורך הקו היוצר ${l} ${u}.<br><b>${o.V}</b> <span class="hint">רשמי ככפולה של π ובערך מספרי (π ≈ 3.14).</span>`,
+ const o=pick(CONE),[Rr,h,l]=pick(CTRI),k=Rr*Rr*h/3,V=piv(3.14*k),u=o.u,cu=u==='מטר'?'מ"ק':'סמ"ק';
+ return{q:`ל${o.o} יש רדיוס בסיס של ${Rr} ${u}, גובה של ${h} ${u} וקו יוצר באורך ${l} ${u}.<br><b>${o.V}</b> <span class="hint">רשמי את התשובה ככפולה של π וגם כמספר (π ≈ 3.14).</span>`,
   svg:coneSvg('R = '+Rr,'h = '+h,'ℓ = '+l),
   fields:[{k:'k',kind:'num',label:'V =  ___ π',sfx:'π'},{k:'x',kind:'num',label:`V במספרים (${cu})`}],
   check:v=>combine([checkPi(v.k,k,[[Rr*Rr*h,'cone_third'],[Rr*Rr*l/3,'slant_vs_height'],[Rr*Rr*l,'cone_third'],[Rr*l,'solid_formula_swap'],[V,'pi_form']]),
@@ -920,10 +983,10 @@ function genB3(){ // cone volume
   sol:[`בנפח משתמשים בגובה ${M('h = '+h)} (לא בקו היוצר ${l}).`,`${M('V = π · R² · h ÷ 3 = π · '+Rr*Rr+' · '+h+' ÷ 3 = '+k+'π')}`,`${M('V ≈ '+k+' · 3.14 = '+V)} ${cu}`]};
 }
 function genB4(){ // cone lateral (+ total when there is a base)
- const o=pick(CONE),[Rr,h,l]=pick(CTRI),u=o.u,su=u==='מ\''?'מ"ר':'סמ"ר',Mv=piv(3.14*Rr*l),Bs=piv(3.14*Rr*Rr),F=piv(Mv+Bs);
+ const o=pick(CONE),[Rr,h,l]=pick(CTRI),u=o.u,su=u==='מטר'?'מ"ר':'סמ"ר',Mv=piv(3.14*Rr*l),Bs=piv(3.14*Rr*Rr),F=piv(Mv+Bs);
  const mtr=[[piv(3.14*Rr*h),'slant_vs_height'],[piv(6.28*Rr*l),'solid_formula_swap'],[piv(3.14*Rr*Rr*h/3),'solid_formula_swap']];
  const fields=[{k:'m',kind:'num',label:`${o.F?'א) ':''}M (${su})`}];if(o.F)fields.push({k:'f',kind:'num',label:`ב) F (${su})`});
- return{q:`${o.o}: רדיוס הבסיס ${Rr} ${u}, הגובה ${h} ${u}, ואורך הקו היוצר ${l} ${u}.<br><b>${o.F?'א) ':''}${o.M}${o.F?' &nbsp; ב) '+o.F:''}</b> <span class="hint">(π ≈ 3.14)</span>`,
+ return{q:`ל${o.o} יש רדיוס בסיס של ${Rr} ${u}, גובה של ${h} ${u} וקו יוצר באורך ${l} ${u}.<br><b>${o.F?'א) ':''}${o.M}${o.F?' &nbsp; ב) '+o.F:''}</b> <span class="hint">(π ≈ 3.14)</span>`,
   svg:coneSvg('R = '+Rr,'h = '+h,'ℓ = '+l),fields,
   check:v=>{const a=checkPi(v.m,Mv,mtr);if(!o.F)return a;return combine([a,checkPi(v.f,F,[[piv(Mv+2*Bs),'surface_two_bases_cone'],[Bs,'surface_missing_base'],[piv(3.14*Rr*h+Bs),'slant_vs_height'],[Mv,'surface_missing_base']])])},
   ans:`${M('M = '+Mv)}${o.F?' · '+M('F = '+F):''}`,key:o.F?{m:Mv,f:F}:{m:Mv},
@@ -931,7 +994,7 @@ function genB4(){ // cone lateral (+ total when there is a base)
 }
 function genB5(){ // cone: slant height from R and h, then lateral area
  const o=pick(CONE.filter(x=>x.u==='ס"מ')),[Rr,h,l]=pick(CTRI),Mv=piv(3.14*Rr*l);
- return{q:`${o.o}: רדיוס הבסיס ${Rr} ס"מ והגובה ${h} ס"מ. אורך הקו היוצר לא ידוע.<br><b>א) מהו אורך הקו היוצר ℓ? &nbsp; ב) ${o.M}</b> <span class="hint">(רמז: הגובה, הרדיוס והקו היוצר יוצרים משולש ישר-זווית)</span>`,
+ return{q:`ל${o.o} יש רדיוס בסיס של ${Rr} ס"מ וגובה של ${h} ס"מ, אבל אורך הקו היוצר לא ידוע.<br><b>א) מה אורך הקו היוצר ℓ? &nbsp; ב) ${o.M}</b> <span class="hint">(רמז: הגובה, הרדיוס והקו היוצר יוצרים משולש ישר-זווית)</span>`,
   svg:coneSvg('R = '+Rr,'h = '+h,'ℓ = ?'),
   fields:[{k:'l',kind:'num',label:'א) ℓ (ס"מ)'},{k:'m',kind:'num',label:'ב) M (סמ"ר)'}],
   check:v=>combine([checkNum(v.l,l,[[Rr+h,'no_square'],[Rr*Rr+h*h,'no_root'],[Math.sqrt(Math.abs(h*h-Rr*Rr)),'hyp_sub'],[Math.sqrt(2*Rr+h*h),'sq_doubled'],[Math.sqrt(Rr*Rr+2*h),'sq_doubled'],[Math.sqrt(2*Rr+2*h),'sq_doubled']]),
